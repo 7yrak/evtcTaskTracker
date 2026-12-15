@@ -208,7 +208,7 @@ async function check(browser, route, width, theme) {
       if (u.origin !== origin) return r.abort();
       if (
         u.pathname === '/tasktracker/auth/session' ||
-        u.pathname.startsWith('/tasktracker-api/')
+        u.pathname.startsWith('/tasktracker/api/')
       ) {
         const json = fixture(u);
         if (json !== undefined && r.request().method() === 'GET') {
