@@ -1,6 +1,6 @@
 # TaskTracker — backend
 
-API de TaskTracker (Spring Boot 3.4 / Java 21 / PostgreSQL) con **login local propio**: sin Authelia, sin KOVA, sin proveedores externos.
+API de TaskTracker (Spring Boot 3.4 / Java 21 / PostgreSQL) para Evertec, con **login local propio** (sin proveedores de identidad externos).
 
 ## Acceso
 

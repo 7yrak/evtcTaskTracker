@@ -62,7 +62,7 @@ class TaskViewExcelApiTest extends AuthTestSupport {
         sample("tareas.xlsx", bytes);
         var ids = new ArrayList<Long>();
         for (int n = 0; n < 12; n++) ids.add(overtime.save(null, new OvertimeRequest(project.getId(), LocalDate.of(2026,10,20+n%8),
-            n%2 == 0 ? "Sergio" : "Nicolás", n%2 == 0 ? "Validación del cierre mensual y revisión de observaciones con el equipo de certificación" : "Soporte de integración y seguimiento de entregas", new BigDecimal("2.25"), "Por confirmar", n%3 == 0)).id());
+            n%2 == 0 ? "Ana" : "Pablo", n%2 == 0 ? "Validación del cierre mensual y revisión de observaciones con el equipo de certificación" : "Soporte de integración y seguimiento de entregas", new BigDecimal("2.25"), "Por confirmar", n%3 == 0)).id());
         sample("horas-extras.xlsx", overtime.exportExcel(ids));
     }
 

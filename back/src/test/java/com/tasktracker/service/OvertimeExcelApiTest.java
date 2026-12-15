@@ -36,7 +36,7 @@ class OvertimeExcelApiTest extends com.tasktracker.security.AuthTestSupport {
     private Long seed() {
         entries.deleteAllInBatch();
         var project = projects.save(Project.builder().name("Excel " + UUID.randomUUID()).status(ProjectStatus.INITIATED).build());
-        return service.save(null, new OvertimeRequest(project.getId(), LocalDate.of(2026,10,13), "Sergio", "Conciliación", new BigDecimal("2.25"), "Entel", true)).id();
+        return service.save(null, new OvertimeRequest(project.getId(), LocalDate.of(2026,10,13), "Ana", "Conciliación", new BigDecimal("2.25"), "Entel", true)).id();
     }
     private MockMultipartFile file(XSSFWorkbook book) throws Exception {
         var out = new ByteArrayOutputStream();
@@ -50,7 +50,7 @@ class OvertimeExcelApiTest extends com.tasktracker.security.AuthTestSupport {
             var sheet = book.getSheetAt(0);
             var row = sheet.createRow(sheet.getLastRowNum() + 1);
             row.createCell(0).setCellValue("14/10/2026");
-            row.createCell(1).setCellValue("Nicolás");
+            row.createCell(1).setCellValue("Pablo");
             row.createCell(2).setCellValue("1,5");
             row.createCell(3).setCellValue("Soporte");
             assertEquals("Proyecto", sheet.getRow(0).getCell(4).getStringCellValue());
@@ -63,7 +63,7 @@ class OvertimeExcelApiTest extends com.tasktracker.security.AuthTestSupport {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         }
         assertFalse(entries.existsById(oldId));
-        var restored = service.all().stream().filter(e -> e.person().equals("Sergio")).findFirst().orElseThrow();
+        var restored = service.all().stream().filter(e -> e.person().equals("Ana")).findFirst().orElseThrow();
         assertTrue(restored.sentToManagement());
         assertEquals(new BigDecimal("2.25"), restored.hours());
         assertEquals(2, entries.count());

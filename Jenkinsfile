@@ -1,4 +1,4 @@
-// Pipeline de despliegue de TaskTracker (versión independiente). Job: evtc-tasktracker-deploy.
+// Pipeline de despliegue de TaskTracker (Evertec). Job: evtc-tasktracker-deploy.
 // Construye y prueba, empaqueta y despliega en el servidor por SSH como el usuario de servicio.
 pipeline {
   agent any

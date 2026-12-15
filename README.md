@@ -1,11 +1,20 @@
-# TaskTracker (versión independiente)
+# TaskTracker · Evertec
 
-Gestor de proyectos y tareas con **login local propio**. Es un producto aparte de `7yrak/taskTracker`: no depende de
-Authelia ni de KOVA y se versiona en este repositorio.
+Gestor de proyectos y tareas de uso interno de Evertec, con **login local propio** (usuarios y roles OWNER, ADMIN, MEMBER y VIEWER en base de datos).
+Se versiona y despliega desde este repositorio.
 
 - `back/`: API Spring Boot (Java 21, Maven, PostgreSQL + Flyway). Ver [`back/README.md`](back/README.md) y [`back/docs/roles.md`](back/docs/roles.md).
 - `front/`: aplicación Angular 21. Ver [`front/README.md`](front/README.md).
+- `deploy/` y `Jenkinsfile`: despliegue automático por Jenkins (el job revisa `main` periódicamente).
+- `docs/`: diagrama de componentes para arquitectura (`.drawio` editable, `.png`, `.pdf`).
 
 ![Componentes](docs/tasktracker-evtc-componentes.png)
 
-Origen: parte de `taskTracker@5468a0e` (sin historial). Las verificaciones automáticas están en `.github/workflows/`.
+## Marca corporativa
+
+El nombre de la empresa y el logo se configuran en un solo archivo: [`front/src/app/core/branding.ts`](front/src/app/core/branding.ts).
+Para usar el logo oficial, copie el archivo a `front/public/` e indique su nombre en `logoUrl`. El repositorio no incluye logos ni marcas oficiales de Evertec.
+
+Uso interno de Evertec.
+
+Las verificaciones automáticas están en `.github/workflows/`.

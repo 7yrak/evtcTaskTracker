@@ -13,7 +13,7 @@ export class ReportPdf {
 
   constructor(private title: string, private context: string,
     metrics: { label: string; value: string | number }[] = []) {
-    this.doc.setProperties({ title, author: 'TaskTracker', subject: context });
+    this.doc.setProperties({ title, author: 'Evertec', subject: context });
     if (metrics.length) {
       const width = (269 - (metrics.length - 1) * 4) / metrics.length;
       metrics.forEach((metric, index) => {
@@ -65,7 +65,7 @@ export class ReportPdf {
       doc.setFillColor(...INK); doc.rect(0, 0, 297, 32, 'F');
       doc.setFillColor(56, 189, 248); doc.rect(0, 32, 297, 1, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-      doc.setTextColor(186, 230, 253); doc.text('TASKTRACKER / GESTIÓN DE PROYECTOS', 14, 9);
+      doc.setTextColor(186, 230, 253); doc.text('EVERTEC · TASKTRACKER / GESTIÓN DE PROYECTOS', 14, 9);
       doc.setTextColor(255); doc.setFontSize(18); doc.text(this.title, 14, 20);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
       doc.text(doc.splitTextToSize(this.context, 265).slice(0, 1), 14, 27);

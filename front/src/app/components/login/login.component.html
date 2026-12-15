@@ -2,7 +2,7 @@
   <aside class="brand-panel" aria-hidden="true">
     <app-logo [size]="44" [showText]="true" [onDark]="true" />
     <div class="brand-copy">
-      <h2>Tu trabajo,<br>bajo control.</h2>
+      <h2>Gestión de proyectos<br>y tareas de Evertec.</h2>
       <p>Proyectos, tareas y horas extras en un solo lugar.</p>
     </div>
     <ul class="brand-points">
@@ -15,7 +15,7 @@
     <form class="card" (ngSubmit)="submit()" novalidate>
       <div class="mobile-logo"><app-logo [size]="38" [showText]="true" /></div>
       <h1>Iniciar sesión</h1>
-      <p class="lead">Ingresa con tu usuario de TaskTracker.</p>
+      <p class="lead">Ingresa con tu usuario corporativo de TaskTracker.</p>
 
       @if (notice) { <p class="msg info" role="status">{{ notice }}</p> }
       @if (error()) { <p class="msg error" role="alert">{{ error() }}</p> }
