@@ -8,7 +8,7 @@ REL="$(readlink -f "${1:?release dir}")"
 BASE="$HOME/.local/share/evtc-tasktracker"
 CONF="$HOME/.config/evtc-tasktracker"
 ENVF="$CONF/app.env"
-WEB_BIND="${WEB_BIND:-127.0.0.1}"
+WEB_BIND="${WEB_BIND:-0.0.0.0}"  # LAN; la API (8095) sigue solo en 127.0.0.1
 mkdir -p "$BASE/releases" "$CONF" "$HOME/.config/systemd/user"
 chmod 700 "$CONF"
 
