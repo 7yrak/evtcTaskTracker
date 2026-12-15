@@ -3,13 +3,12 @@ package com.tasktracker.capacity;
 import java.io.IOException;
 import java.time.*;
 import java.util.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import org.springframework.web.server.ResponseStatusException;
 @RestController
-@Profile("!kova") // First rollout: single-owner TaskTracker; no schema or data changes to customer instances.
+
 @RequestMapping("/api/capacity")
 public class CapacityController {
     private final CapacityService service;

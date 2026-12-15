@@ -1,13 +1,11 @@
 package com.tasktracker.catalog;
 
 import java.util.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@Profile("!kova") // Las instancias KOVA no tienen estas tablas: la interfaz usa los valores por defecto.
 @RequestMapping("/api/catalogs")
 public class CatalogController {
     private final CatalogService service;

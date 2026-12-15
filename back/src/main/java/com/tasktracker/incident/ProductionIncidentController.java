@@ -2,14 +2,12 @@ package com.tasktracker.incident;
 
 import java.io.IOException;
 import java.util.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@Profile("!kova")
 @RequestMapping("/api/production-incidents")
 public class ProductionIncidentController {
     private final ProductionIncidentService service;
