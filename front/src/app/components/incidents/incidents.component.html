@@ -1,0 +1,238 @@
+<section class="page-container">
+  <header>
+    <div>
+      <h1>Incidentes productivos</h1>
+      <p>{{ openCount() }} abiertos de {{ incidents().length }}</p>
+    </div>
+    <input #file type="file" accept=".xlsx" hidden (change)="upload($event)" />
+    <button mat-flat-button (click)="file.click()" [disabled]="busy()"><mat-icon>upload</mat-icon> Cargar planilla</button>
+  </header>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="success" role="status">{{ success() }}</p> }
+
+  @if (preview(); as p) {
+    <div class="review">
+      <h2>Revisa antes de guardar</h2>
+      <p>{{ of('NEW').length }} nuevos · {{ of('CHANGED').length }} con diferencias · {{ of('SAME').length }} sin cambios ·
+        {{ of('MISSING').length }} que ya no vienen en la planilla</p>
+
+      @for (warning of p.warnings; track $index) { <p class="warn">{{ warning }}</p> }
+
+      @if (of('CHANGED').length) {
+        <h3>Diferencias</h3>
+        <p class="hint">Marcado = se reemplaza por lo que dice la planilla. Sin marcar = se mantiene lo que tienes.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Usar planilla</th><th>Incidente</th><th>Campo</th><th>En el portal</th><th>En la planilla</th></tr></thead>
+            <tbody>
+              @for (item of of('CHANGED'); track item.row.number) {
+                @for (diff of item.diffs; track diff.field) {
+                  <tr>
+                    <td><input type="checkbox" [attr.aria-label]="'Usar planilla: ' + item.row.number + ' ' + fields[diff.field]"
+                      [checked]="take.has(item.row.number + '|' + diff.field)" (change)="flip(take, item.row.number + '|' + diff.field)" /></td>
+                    <td>{{ item.row.number }}</td>
+                    <td>{{ fields[diff.field] }}@if (diff.manual) { <span class="tag">cambiado a mano</span> }</td>
+                    <td>{{ shown(diff, diff.current) }}</td>
+                    <td>{{ shown(diff, diff.file) }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (of('NEW').length) {
+        <h3>Nuevos</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Cargar</th><th>Incidente</th><th>Estado</th><th>Responsable</th><th>Resumen</th></tr></thead>
+            <tbody>
+              @for (item of of('NEW'); track item.row.number) {
+                <tr>
+                  <td><input type="checkbox" [attr.aria-label]="'Cargar ' + item.row.number"
+                    [checked]="!skip.has(item.row.number)" (change)="flip(skip, item.row.number)" /></td>
+                  <td>{{ item.row.number }}</td><td>{{ label(item.row.status) }}</td>
+                  <td>{{ item.row.assignee || '—' }}</td><td>{{ item.row.summary }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (of('MISSING').length) {
+        <h3>Abiertos que no vienen en la planilla</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Cerrar</th><th>Incidente</th><th>Estado</th><th>Resumen</th></tr></thead>
+            <tbody>
+              @for (item of of('MISSING'); track item.row.number) {
+                <tr>
+                  <td><input type="checkbox" [attr.aria-label]="'Cerrar ' + item.row.number"
+                    [checked]="close.has(item.row.number)" (change)="flip(close, item.row.number)" /></td>
+                  <td>{{ item.row.number }}</td><td>{{ label(item.row.status) }}</td><td>{{ item.row.summary }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (flagged().length) {
+        <details>
+          <summary>Inconsistencias detectadas ({{ flagged().length }} incidentes)</summary>
+          <ul>@for (item of flagged(); track item.row.number) { <li><b>{{ item.row.number }}</b>: {{ item.warnings.join(' ') }}</li> }</ul>
+        </details>
+      }
+
+      <div class="actions">
+        <button mat-flat-button (click)="apply()" [disabled]="busy()">Aplicar</button>
+        <button mat-button (click)="preview.set(null)" [disabled]="busy()">Cancelar</button>
+      </div>
+    </div>
+  } @else {
+    <div class="cards" role="group" aria-label="Vistas rápidas">
+      @for (c of cards(); track c.id) {
+        <button type="button" class="card" [attr.data-card]="c.id" [class.active]="quick() === c.id && !status().length"
+          [attr.aria-pressed]="quick() === c.id && !status().length" (click)="pickCard(c.id)">
+          <mat-icon>{{ c.icon }}</mat-icon><b>{{ c.total }}</b><span>{{ c.label }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="filters">
+      <label class="wide">Buscar <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Número, resumen, responsable o comentario" /></label>
+      <div class="multi">Estado
+        <details>
+          <summary>{{ summarize(status(), 'Cualquiera', label) }}</summary>
+          <div class="options">
+            @for (s of statuses(); track s) {
+              <label class="opt"><input type="checkbox" [checked]="status().includes(s)" (change)="pickStatus(toggleIn(status(), s))" /> {{ label(s) }}</label>
+            }
+          </div>
+        </details>
+      </div>
+      <div class="multi">Prioridad
+        <details>
+          <summary>{{ summarize(priorityFilter(), 'Todas') }}</summary>
+          <div class="options">
+            @for (p of priorities(); track p) {
+              <label class="opt"><input type="checkbox" [checked]="priorityFilter().includes('' + p)" (change)="priorityFilter.set(toggleIn(priorityFilter(), '' + p))" /> {{ p }}</label>
+            }
+          </div>
+        </details>
+      </div>
+      <div class="multi">Responsable
+        <details>
+          <summary>{{ summarize(person(), 'Todos', personLabel) }}</summary>
+          <div class="options">
+            <label class="opt"><input type="checkbox" [checked]="person().includes('-')" (change)="person.set(toggleIn(person(), '-'))" /> Sin responsable</label>
+            @for (p of people(); track p) {
+              <label class="opt"><input type="checkbox" [checked]="person().includes(p)" (change)="person.set(toggleIn(person(), p))" /> {{ p }}</label>
+            }
+          </div>
+        </details>
+      </div>
+      <label>Abierto desde <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
+      <label>Hasta <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
+      @if (filtering()) { <button mat-button (click)="clear()"><mat-icon>filter_alt_off</mat-icon> Limpiar</button> }
+    </div>
+
+    <p class="count" aria-live="polite">{{ visible().length }} de {{ incidents().length }} incidentes</p>
+
+    @if (selectedRows().length) {
+      <div class="bulk" role="region" aria-label="Acciones masivas">
+        <b>{{ selectedRows().length }} seleccionado(s)</b>
+        <label>Estado
+          <select [(ngModel)]="bulkStatus"><option value="">Sin cambio</option>
+            @for (s of statuses(); track s) { <option [value]="s">{{ label(s) }}</option> }</select>
+        </label>
+        <label>Prioridad <input type="number" min="1" max="9" [(ngModel)]="bulkPriority" placeholder="Sin cambio" /></label>
+        <label>Responsable
+          <select [(ngModel)]="bulkResponsible"><option value="">Sin cambio</option><option value="none">— Sin responsable</option>
+            @for (m of members(); track m.id) { @if (m.active) { <option [value]="m.id">{{ m.name }}</option> } }</select>
+        </label>
+        <label class="wide">Comentario <input [(ngModel)]="bulkComment" maxlength="2500" placeholder="Se agrega a cada incidente" /></label>
+        <button mat-flat-button (click)="bulkApply()" [disabled]="busy()">Aplicar cambios</button>
+        <button mat-button class="danger" (click)="askDelete(selectedNumbers())" [disabled]="busy()"><mat-icon>delete</mat-icon> Eliminar</button>
+        <button mat-button (click)="uncheckAll()">Quitar selección</button>
+      </div>
+    }
+    @if (confirmDelete(); as pending) {
+      <div class="confirm" role="alertdialog" aria-label="Confirmar eliminación">
+        <span>¿Eliminar {{ pending.length === 1 ? 'el incidente ' + pending[0] : pending.length + ' incidentes' }}? Se borra también su historial y no se puede deshacer.
+          Si siguen en la planilla, volverán a aparecer como nuevos al cargarla.</span>
+        <button mat-flat-button class="danger-solid" (click)="doDelete()" [disabled]="busy()">Eliminar</button>
+        <button mat-button (click)="confirmDelete.set(null)" [disabled]="busy()">Cancelar</button>
+      </div>
+    }
+
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th class="check"><input type="checkbox" aria-label="Seleccionar todos los visibles" [checked]="allChecked()"
+            [indeterminate]="someChecked()" (change)="checkAll()" /></th>
+          @for (c of columns; track c.label) {
+            <th [attr.aria-sort]="c.by && sort().by === c.by ? (sort().desc ? 'descending' : 'ascending') : null">
+              @if (c.by) {
+                <button type="button" class="sort" (click)="order(c.by)">{{ c.label }}
+                  <span aria-hidden="true">{{ sort().by === c.by ? (sort().desc ? '▼' : '▲') : '' }}</span></button>
+              } @else { {{ c.label }} }
+            </th>
+          }
+          <th><span class="sr-only">Acciones</span></th>
+        </tr></thead>
+        <tbody>
+          @for (i of visible(); track i.row.number) {
+            <tr class="item" [class.selected]="selected() === i.row.number" [class.late]="overdue(i.row)" [class.checked]="isChecked(i.row)">
+              <td class="check"><input type="checkbox" [attr.aria-label]="'Seleccionar ' + i.row.number" [checked]="isChecked(i.row)" (change)="check(i.row)" /></td>
+              <td><button type="button" class="link" (click)="toggle(i.row)" [attr.aria-expanded]="selected() === i.row.number">{{ i.row.number }}</button></td>
+              <td class="summary">{{ i.row.summary }}@if (i.lastComment) { <small>{{ i.lastComment }}</small> }</td>
+              <td>
+                <select class="pill" [attr.data-tone]="tone(i.row.status)" [attr.aria-label]="'Estado de ' + i.row.number" (change)="setStatus(i.row, $any($event.target).value)" [disabled]="busy()">
+                  @for (s of statuses(); track s) { <option [value]="s" [selected]="s === i.row.status">{{ label(s) }}</option> }
+                </select>
+              </td>
+              <td><span class="priority" [attr.data-p]="i.row.priority">{{ i.row.priority ?? '—' }}</span></td>
+              <td>
+                <select class="responsible" [attr.aria-label]="'Responsable de ' + i.row.number" [disabled]="busy()"
+                  (change)="setResponsible(i.row, $any($event.target).value)">
+                  <option value="" [selected]="!i.row.assignee">— Sin responsable</option>
+                  @if (i.row.assignee && !i.assigneeId) { <option value="text" selected>{{ i.row.assignee }} (planilla)</option> }
+                  @for (m of members(); track m.id) { @if (m.active || m.id === i.assigneeId) { <option [value]="m.id" [selected]="m.id === i.assigneeId">{{ m.name }}</option> } }
+                </select>
+              </td>
+              <td class="date">{{ i.row.openedAt | date: 'dd-MM-yy HH:mm' }}</td>
+              <td class="date" [class.overdue]="overdue(i.row)">
+                @if (remaining(i.row)) {
+                  <span class="schedule-mark" aria-hidden="true" [class.late]="overdue(i.row)"></span>
+                } {{ i.row.targetAt | date: 'dd-MM-yy HH:mm' }}<small>{{ remaining(i.row) }}</small></td>
+              <td class="row-actions"><button type="button" class="icon-btn" [attr.aria-label]="'Eliminar ' + i.row.number" title="Eliminar incidente"
+                (click)="askDelete([i.row.number])" [disabled]="busy()"><mat-icon>delete</mat-icon></button></td>
+            </tr>
+            @if (selected() === i.row.number) {
+              <tr class="detail">
+                <td colspan="9">
+                  <div class="edit">
+                    <label>Prioridad <input type="number" min="1" max="9" [(ngModel)]="priority" /></label>
+                    <label class="wide">Comentario de seguimiento <textarea rows="2" maxlength="2500" [(ngModel)]="comment"></textarea></label>
+                    <button mat-flat-button (click)="save(i.row)" [disabled]="busy()">Guardar</button>
+                  </div>
+                  <ul class="history">
+                    @for (e of log(); track $index) {
+                      <li [class.comment]="e.comment"><time>{{ e.at | date: 'dd-MM-yy HH:mm' }}</time> {{ e.detail }}</li>
+                    }
+                  </ul>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr><td colspan="9">{{ incidents().length ? 'Nada coincide con el filtro.' : 'Todavía no hay incidentes. Carga la planilla para comenzar.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
