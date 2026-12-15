@@ -1,19 +1,14 @@
 import { Routes } from '@angular/router';
-import { accessGuard } from './core/access';
-import { isKovaInstancePath } from './core/instance-path';
+import { adminGuard, authGuard } from './core/auth';
 import { LayoutComponent } from './components/layout/layout.component';
 
-const kovaInstance = isKovaInstancePath(new URL(document.baseURI).pathname);
-
 export const routes: Routes = [
-  { path: 'acceso', loadComponent: () => kovaInstance
-      ? import('./components/kova-login.component').then(m => m.KovaLogin)
-      : import('./components/login/login.component').then(m => m.LoginComponent) },
+  { path: 'acceso', loadComponent: () => import('./components/login/login.component').then(m => m.LoginComponent) },
   {
     path: '',
     component: LayoutComponent,
-    canActivate: [accessGuard],
-    canActivateChild: [accessGuard],
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
@@ -29,9 +24,10 @@ export const routes: Routes = [
         path: 'tasks',
         loadComponent: () => import('./components/tasks/tasks.component').then(m => m.TasksComponent)
       },
-      ...(!kovaInstance ? [{ path: 'capacity', loadComponent: () => import('./components/capacity/capacity.component').then(m => m.CapacityComponent) }] : []),
-      ...(!kovaInstance ? [{ path: 'settings', loadComponent: () => import('./components/settings/settings.component').then(m => m.SettingsComponent) }] : []),
-      ...(!kovaInstance ? [{ path: 'incidentes', loadComponent: () => import('./components/incidents/incidents.component').then(m => m.IncidentsComponent) }] : []),
+      { path: 'capacity', loadComponent: () => import('./components/capacity/capacity.component').then(m => m.CapacityComponent) },
+      { path: 'settings', loadComponent: () => import('./components/settings/settings.component').then(m => m.SettingsComponent) },
+      { path: 'incidentes', loadComponent: () => import('./components/incidents/incidents.component').then(m => m.IncidentsComponent) },
+      { path: 'usuarios', canActivate: [adminGuard], loadComponent: () => import('./components/users/users.component').then(m => m.UsersComponent) },
       { path: 'overtime', loadComponent: () => import('./components/overtime/overtime.component').then(m => m.OvertimeComponent) },
       {
         path: 'team',

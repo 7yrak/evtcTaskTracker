@@ -57,7 +57,7 @@ const tasks = [
 function fixture(u) {
   const a = u.pathname;
   let json;
-  if (a.endsWith('/auth/session')) json = { username: 'demo', legacyUserId: '1' };
+  if (a.endsWith('/auth/session')) json = { username: 'demo', displayName: 'Demo', role: 'OWNER' };
   else if (a.endsWith('/detail'))
     json = { project: projects[0], tasks, members: people, overtime: [] };
   else if (a.endsWith('/tasks')) json = tasks;

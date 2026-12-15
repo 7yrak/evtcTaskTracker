@@ -1,4 +1,4 @@
-<main [style.display]="usingSharedPortal ? 'none' : null" class="login">
+<main class="login">
   <aside class="brand-panel" aria-hidden="true">
     <app-logo [size]="44" [showText]="true" [onDark]="true" />
     <div class="brand-copy">
@@ -15,7 +15,7 @@
     <form class="card" (ngSubmit)="submit()" novalidate>
       <div class="mobile-logo"><app-logo [size]="38" [showText]="true" /></div>
       <h1>Iniciar sesión</h1>
-      <p class="lead">Acceso personal a TaskTracker.</p>
+      <p class="lead">Ingresa con tu usuario de TaskTracker.</p>
 
       @if (notice) { <p class="msg info" role="status">{{ notice }}</p> }
       @if (error()) { <p class="msg error" role="alert">{{ error() }}</p> }

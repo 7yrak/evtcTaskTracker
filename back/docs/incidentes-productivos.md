@@ -1,6 +1,6 @@
 # Incidentes productivos
 
-Sección `/incidentes` (no disponible en instancias KOVA). Carga la exportación de la mesa de servicio: hoja `Incident List` (o la primera), columnas `Incident #`, `Status` y `Summary` obligatorias; `Open Date`, `Last Modified Date`, `Priority`, `Assignee` y `Service Target` opcionales.
+Sección `/incidentes`. Carga la exportación de la mesa de servicio: hoja `Incident List` (o la primera), columnas `Incident #`, `Status` y `Summary` obligatorias; `Open Date`, `Last Modified Date`, `Priority`, `Assignee` y `Service Target` opcionales.
 
 - Cargar la planilla primero compara; no guarda nada hasta «Aplicar».
 - Cada diferencia se elige por campo. Lo cambiado a mano en el portal queda sin marcar.

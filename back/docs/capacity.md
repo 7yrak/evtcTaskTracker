@@ -1,6 +1,6 @@
 # Capacidad en TaskTracker
 
-Capacidad es un módulo de la instancia local de un propietario. No habilita rutas de clientes KOVA ni copia datos de un entorno a otro.
+Capacidad es un módulo de TaskTracker. No copia datos de un entorno a otro.
 
 - **Proyecto:** registra el esfuerzo total y fecha de inicio; consulta las personas asignadas a una semana, su porcentaje y horas efectivas por fecha, y estima el término. El último día usa solo las horas necesarias y las reparte en proporción a la capacidad de ese día. El cálculo no interpreta asignaciones anteriores como horas efectivamente trabajadas.
 - **Personas:** el planificador no lista a todo el equipo; se agregan una a una con «Agregar persona» (`capacity_roster`, migración V3) y se sacan con «Quitar», lo que se bloquea mientras tengan asignaciones vigentes. Quien ya tiene asignaciones aparece aunque no se haya agregado.
@@ -16,7 +16,7 @@ Capacidad es un módulo de la instancia local de un propietario. No habilita rut
 
 ## Configuración (mantenedores)
 
-La pantalla **Configuración** (`/settings`, API `/api/catalogs`, migración `V4__configuracion.sql`) edita los estados y selectores del sistema. No existe en las instancias KOVA, que usan los valores de fábrica.
+La pantalla **Configuración** (`/settings`, API `/api/catalogs`, migración `V4__configuracion.sql`) edita los estados y selectores del sistema.
 
 | Lista | Qué se puede hacer |
 |---|---|
@@ -35,6 +35,6 @@ Los feriados de Chile se **calculan solos** para cualquier año desde 2023 (`Chi
 
 Antes de integrar a la rama que despliega, compila y ejecuta pruebas sobre la revisión exacta, con PostgreSQL desechable en el ensayo de aceptación. `Jenkinsfile.capacity-check` es solo de validación y empaquetado. Ejecuta `mvn -B verify` en `back/` y `npm ci && node --test tests/*.test.cjs && npm run build -- --base-href=/tasktracker/` en `front/`.
 
-El esquema vive en la migraciones Flyway `src/main/resources/db/migration/V2__capacidad.sql`, `V3__capacidad_personas.sql` y `V4__configuracion.sql` (todo es aditivo e idempotente; sirve para bases que ya tenían Capacidad aplicada a mano y para las que no). Al arrancar, la aplicación toma la base existente como línea base V1 y aplica las siguientes. Requiere que el usuario de la aplicación pueda crear tablas en `public` y referenciar `projects` y `team_members`; si no puede, arranca con `TASKTRACKER_FLYWAY=false` y aplica ese mismo archivo con un rol autorizado. Las instancias KOVA (perfil `kova`) no ejecutan migraciones. Conserva una copia verificada del esquema y los datos, así como el JAR y frontend anteriores.
+El esquema vive en la migraciones Flyway `src/main/resources/db/migration/V2__capacidad.sql`, `V3__capacidad_personas.sql` y `V4__configuracion.sql` (todo es aditivo e idempotente; sirve para bases que ya tenían Capacidad aplicada a mano y para las que no). En una base vacía, `V1__esquema_base.sql` crea el esquema base y luego se aplican las demás; una base heredada se toma como línea base V1. Requiere que el usuario de la aplicación pueda crear tablas en `public` y referenciar `projects` y `team_members`; si no puede, arranca con `TASKTRACKER_FLYWAY=false` y aplica ese mismo archivo con un rol autorizado. Conserva una copia verificada del esquema y los datos, así como el JAR y frontend anteriores.
 
 Después de desplegar, prueba ingreso, carga de Equipo y Proyectos existentes, navegación a Capacidad, edición de una semana y exportación. La reversión de aplicación restaura el JAR y frontend previos sin borrar las tablas aditivas si se usaron. No borres las tablas para revertir una regresión de aplicación.

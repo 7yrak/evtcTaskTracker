@@ -1,36 +1,40 @@
-# taskTrackerBack
+# TaskTracker — backend
 
-API de TaskTracker (Spring Boot 3.4 / Java 21 / PostgreSQL) para uso personal.
+API de TaskTracker (Spring Boot 3.4 / Java 21 / PostgreSQL) con **login local propio**: sin Authelia, sin KOVA, sin proveedores externos.
 
 ## Acceso
 
-Un único propietario inicia sesión con usuario y contraseña (sesión por cookie `HttpOnly`, CSRF activo).
-Tras 5 intentos fallidos seguidos el login responde `429` durante 5 minutos.
+Usuarios en la tabla `app_users` (hash BCrypt) con roles OWNER, ADMIN, MEMBER y VIEWER (detalle en [`docs/roles.md`](docs/roles.md)).
+Sesión por cookie `HttpOnly`, CSRF activo, y freno de fuerza bruta por usuario (5 fallos → `429` por 5 minutos).
 
-Variables de entorno obligatorias (el servicio **no arranca** sin ellas):
+**Primer arranque.** Con la tabla de usuarios vacía el servicio crea el propietario desde estas variables (si faltan, **no arranca**):
 
 | Variable | Contenido |
 | --- | --- |
-| `TASKTRACKER_USER` | Nombre de usuario del propietario |
-| `TASKTRACKER_PASSWORD_HASH` | Hash BCrypt de la contraseña (nunca la contraseña en claro) |
+| `TASKTRACKER_USER` | Nombre de usuario del propietario inicial |
+| `TASKTRACKER_PASSWORD_HASH` | Hash BCrypt de su contraseña (nunca la contraseña en claro) |
 
-Generar el hash:
+Con usuarios ya creados se ignoran; el resto se administra desde la pantalla «Usuarios» o `/api/users`.
 
 ```bash
-htpasswd -bnBC 12 "" 'tu-clave' | tr -d ':\n'
-# o: python3 -c "import bcrypt,sys; print(bcrypt.hashpw(sys.argv[1].encode(), bcrypt.gensalt(12)).decode())" 'tu-clave'
+python3 -c "import bcrypt,sys; print(bcrypt.hashpw(sys.argv[1].encode(), bcrypt.gensalt(12)).decode())" 'tu-clave'
+# o: htpasswd -bnBC 12 "" 'tu-clave' | tr -d ':\n'
 ```
 
-Otras variables: `TASKTRACKER_DB_URL`, `TASKTRACKER_DB_USER`, `TASKTRACKER_DB_PASSWORD`,
-`TASKTRACKER_DDL_AUTO` (por defecto `validate`; usa `update` para una base nueva) y
-`TASKTRACKER_COOKIE_SECURE` (por defecto `true`; `false` solo para desarrollo en http).
+## Base de datos
 
-Endpoints: `GET /auth/csrf`, `POST /auth/login` (form `username`/`password` + cabecera CSRF),
-`GET /auth/session`, `POST /auth/logout`.
+PostgreSQL. Flyway crea todo en una base **vacía** (`V1__esquema_base.sql` + `V2..V8`); una base heredada se toma como línea base V1.
+Variables: `TASKTRACKER_DB_URL`, `TASKTRACKER_DB_USER`, `TASKTRACKER_DB_PASSWORD`, `TASKTRACKER_FLYWAY` (por defecto `true`),
+`TASKTRACKER_DDL_AUTO` (por defecto `validate`) y `TASKTRACKER_COOKIE_SECURE` (por defecto `true`; `false` solo para desarrollo en http).
+
+## Endpoints de sesión
+
+`GET /auth/csrf`, `POST /auth/login` (form `username`/`password` + cabecera CSRF), `GET /auth/session` (usuario, nombre y rol),
+`POST /auth/password` (cambiar la propia clave), `POST /auth/logout`. Administración: `/api/users` (OWNER/ADMIN).
 
 ## Desarrollo
 
 ```bash
-mvn -B -ntp test      # pruebas (H2 en memoria)
+mvn -B -ntp package   # compila y corre las pruebas (H2 en memoria)
 mvn spring-boot:run   # puerto 8081, solo 127.0.0.1
 ```
