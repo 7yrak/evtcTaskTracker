@@ -13,7 +13,7 @@ mkdir -p "$BASE/releases" "$CONF" "$HOME/.config/systemd/user"
 chmod 700 "$CONF"
 
 # --- Secretos: se generan una sola vez y quedan fuera del repositorio ---
-if [ ! -f "$ENVF" ]; then
+if ! grep -q "^TASKTRACKER_DB_PASSWORD=" "$ENVF" 2>/dev/null; then
   umask 077
   DBPASS="$(openssl rand -hex 24)"
   {
@@ -22,9 +22,10 @@ if [ ! -f "$ENVF" ]; then
     echo "TASKTRACKER_DB_PASSWORD=$DBPASS"
     echo "TASKTRACKER_COOKIE_SECURE=false"
     echo "SERVER_PORT=8095"
-  } > "$ENVF"
-  echo "app.env creado (sin usuario inicial; ver bootstrap-owner.sh)"
+  } >> "$ENVF"
+  echo "app.env: parámetros de BD generados"
 fi
+if ! grep -q "^TASKTRACKER_USER=" "$ENVF"; then echo "Falta el propietario inicial: ejecute bootstrap-owner.sh"; exit 2; fi
 set -a; . "$ENVF"; set +a
 
 # --- Base de datos propia (contenedor aislado, volumen propio) ---

@@ -3,6 +3,7 @@
 # Uso: printf '%s' 'clave' | bootstrap-owner.sh <usuario>
 set -euo pipefail
 ENVF="$HOME/.config/evtc-tasktracker/app.env"
+umask 077; mkdir -p "$(dirname "$ENVF")"; touch "$ENVF"
 HASH="$(python3 -I -c "import bcrypt,sys; print(bcrypt.hashpw(sys.stdin.read().encode(), bcrypt.gensalt(12)).decode())")"
 sed -i '/^TASKTRACKER_USER=/d;/^TASKTRACKER_PASSWORD_HASH=/d' "$ENVF"
 # systemd EnvironmentFile: el hash lleva $ y se entrecomilla con comillas simples
