@@ -62,9 +62,17 @@ WantedBy=default.target
 UNIT
 
 sed "s#__WWW__#$BASE/current/www#;s#listen 127.0.0.1:8096#listen $WEB_BIND:8096#" "$DEST/nginx.conf" > "$BASE/nginx.conf"
+# Los workers de nginx corren con el uid del usuario de servicio para poder leer la release (umask 077).
+cat > "$BASE/nginx-main.conf" <<NGX
+user $(id -u) $(id -g);
+worker_processes 1;
+pid /tmp/nginx.pid;
+events { worker_connections 256; }
+http { include /etc/nginx/mime.types; access_log off; include /etc/nginx/conf.d/*.conf; }
+NGX
 docker rm -f evtc-tasktracker-web >/dev/null 2>&1 || true
 docker run -d --name evtc-tasktracker-web --restart unless-stopped --network host \
-  -v "$BASE/nginx.conf:/etc/nginx/conf.d/default.conf:ro" -v "$BASE/current/www:$BASE/current/www:ro" nginx:stable-alpine >/dev/null
+  -v "$BASE/nginx-main.conf:/etc/nginx/nginx.conf:ro" -v "$BASE/nginx.conf:/etc/nginx/conf.d/default.conf:ro" -v "$BASE/current/www:$BASE/current/www:ro" nginx:stable-alpine >/dev/null
 
 systemctl --user daemon-reload
 systemctl --user enable evtc-tasktracker.service >/dev/null 2>&1
