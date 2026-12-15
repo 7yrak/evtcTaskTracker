@@ -55,6 +55,9 @@ class RoleAccessTest extends AuthTestSupport {
         org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.adminOnly("DELETE", "/api/projects/4"));
         org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.adminOnly("POST", "/api/tasks/bulk-delete"));
         org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.adminOnly("PUT", "/api/members/3"));
+        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.adminOnly("PUT", "/api/theme"));
+        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.adminOnly("POST", "/api/members/import/apply"));
+        org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.adminOnly("GET", "/api/theme"));
         org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.adminOnly("DELETE", "/api/tasks/9"));
         org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.adminOnly("GET", "/api/members"));
     }
