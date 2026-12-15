@@ -1,16 +1,12 @@
 package com.tasktracker.security;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -20,32 +16,16 @@ import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 
 /**
- * Acceso de un único propietario: usuario y hash BCrypt vienen de la configuración
- * (variables de entorno), nunca del repositorio. La API privada exige sesión y CSRF.
+ * Acceso local con usuarios propios (tabla {@code app_users}, hashes BCrypt) y roles OWNER/ADMIN/MEMBER/VIEWER.
+ * Sin proveedores de identidad externos. La API privada exige sesión (cookie HttpOnly) y CSRF; el login tiene freno
+ * por usuario ({@link LoginThrottle}) y cada llamada pasa por {@link RoleGuardFilter}.
  */
 @Configuration
-@org.springframework.context.annotation.Profile("!kova")
 public class LocalSecurity {
-    @org.springframework.beans.factory.annotation.Value("${SHARED_PORTAL_KEY:}") private String sharedPortalKey;
-    @org.springframework.beans.factory.annotation.Value("${tasktracker.auth.username:}") private String portalLocalUser;
-    @org.springframework.beans.factory.annotation.Autowired private org.springframework.beans.factory.ObjectProvider<org.springframework.security.core.userdetails.UserDetailsService> portalUsers;
-
-
-    private static final String BCRYPT = "\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}";
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    UserDetailsService owner(@Value("${tasktracker.auth.username:}") String username,
-                             @Value("${tasktracker.auth.password-hash:}") String passwordHash) {
-        if (username.isBlank() || !passwordHash.matches(BCRYPT)) {
-            throw new IllegalStateException(
-                "Configura TASKTRACKER_USER y TASKTRACKER_PASSWORD_HASH (hash BCrypt) para iniciar TaskTracker.");
-        }
-        return new InMemoryUserDetailsManager(User.withUsername(username).password(passwordHash).roles("OWNER").build());
     }
 
     @Bean
@@ -54,7 +34,8 @@ public class LocalSecurity {
     }
 
     @Bean
-    SecurityFilterChain securityChain(HttpSecurity http, LoginThrottle throttle) throws Exception {
+    SecurityFilterChain securityChain(HttpSecurity http, LoginThrottle throttle, AppUserRepository users,
+                                      UserAdminService admin) throws Exception {
         http.authorizeHttpRequests(a -> a
             // El reenvío interno a /error no lleva la identidad del portal: sin esto, cualquier rechazo (409, 400, 404)
             // llegaba al navegador como 401 y lo mandaba a iniciar sesión. Pedir /error directamente sigue exigiendo acceso.
@@ -71,18 +52,19 @@ public class LocalSecurity {
             .loginPage("/acceso")
             .loginProcessingUrl("/auth/login")
             .successHandler((request, response, auth) -> {
-                throttle.reset();
+                throttle.reset(request.getParameter("username"));
+                admin.touchLogin(auth.getName());
                 response.setStatus(HttpStatus.NO_CONTENT.value());
             })
             .failureHandler((request, response, error) -> {
-                throttle.failed();
+                throttle.failed(request.getParameter("username"));
                 response.setStatus(HttpStatus.UNAUTHORIZED.value());
             }));
         http.logout(l -> l.logoutUrl("/auth/logout")
             .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
         http.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
         http.addFilterBefore(throttle, UsernamePasswordAuthenticationFilter.class);
-        http.addFilterBefore(new SharedPortalFilter(sharedPortalKey,()->portalUsers.getObject().loadUserByUsername(portalLocalUser)), org.springframework.security.web.authentication.logout.LogoutFilter.class);
+        http.addFilterBefore(new RoleGuardFilter(users), org.springframework.security.web.access.intercept.AuthorizationFilter.class);
         return http.build();
     }
 }

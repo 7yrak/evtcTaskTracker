@@ -30,7 +30,7 @@ export class CatalogService {
       this.options.set(options);
       this.apply(options);
     } catch {
-      // Sin mantenedores (instancias KOVA o servidor anterior) se usan los valores de fábrica.
+      // Sin mantenedores (servidor anterior) se usan los valores de fábrica.
     } finally {
       this.ready.set(true);
     }

@@ -5,7 +5,7 @@
     </a>
 
     <nav class="top-nav" aria-label="Navegación principal">
-      @for (item of navItems; track item.route) {
+      @for (item of items(); track item.route) {
         <a mat-button
            [routerLink]="item.route"
            class="nav-link"
@@ -28,17 +28,10 @@
           <mat-icon>add</mat-icon>Tarea
         </button>
       }
-      @if (kova.pilot) {
-        <span>{{ kova.account()?.organizationName }}</span>
-        <a mat-button href="/kova/portal">KOVA</a>
-        <button mat-button (click)="logout()">Cerrar sesión</button>
-      }
-      @if (!kova.pilot) {
-        <a mat-icon-button class="theme-toggle" routerLink="/settings" routerLinkActive="active-link"
-           aria-label="Configuración" matTooltip="Configuración">
-          <mat-icon>settings</mat-icon>
-        </a>
-      }
+      <a mat-icon-button class="theme-toggle" routerLink="/settings" routerLinkActive="active-link"
+         aria-label="Configuración" matTooltip="Configuración">
+        <mat-icon>settings</mat-icon>
+      </a>
       <button mat-icon-button
               class="theme-toggle"
               type="button"
@@ -47,19 +40,21 @@
               [matTooltip]="theme.isDark() ? 'Modo claro' : 'Modo oscuro'">
         <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
-      @if (!kova.pilot) {
-        <button type="button" class="user-chip" [matMenuTriggerFor]="userMenu" [attr.aria-label]="auth.account()?.username + ', Menú de usuario'">
-          <span class="avatar" aria-hidden="true" [attr.data-initial]="initial"></span>
-          <span class="user-name">{{ auth.account()?.username }}</span>
-          <mat-icon aria-hidden="true">expand_more</mat-icon>
+      <button type="button" class="user-chip" [matMenuTriggerFor]="userMenu" [attr.aria-label]="auth.account()?.username + ', Menú de usuario'">
+        <span class="avatar" aria-hidden="true" [attr.data-initial]="initial"></span>
+        <span class="user-name">{{ auth.account()?.displayName || auth.account()?.username }}</span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="changePassword()">
+          <mat-icon>key</mat-icon>
+          <span>Cambiar contraseña</span>
         </button>
-        <mat-menu #userMenu="matMenu" xPosition="before">
-          <button mat-menu-item type="button" (click)="logout()">
-            <mat-icon>logout</mat-icon>
-            <span>Cerrar sesión</span>
-          </button>
-        </mat-menu>
-      }
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
     </div>
   </header>
 

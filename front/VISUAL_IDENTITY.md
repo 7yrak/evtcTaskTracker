@@ -16,7 +16,7 @@ Se sirven WOFF2 locales, latin y latin-ext, con `font-display: swap`.
 Las licencias OFL y Apache de las fuentes e iconos están en
 [`public/licenses/`](public/licenses/). No se solicitan fuentes ni iconos a un CDN.
 
-El acceso habitual continúa usando la sesión común de Authelia. Esta identidad no introduce una cuenta, contraseña ni formulario adicional. El piloto TaskTracker comparte la familia de TaskTracker. Las tarjetas de productos de KOVA deben representar la identidad del producto enlazado.
+El acceso es por login local de TaskTracker (usuario y contraseña propios); esta identidad no introduce otros formularios de cuenta.
 
 Las descargas conservan esta identidad sobre papel blanco: encabezado azul profundo `#0c2e42`, tablas azul atlántico `#0369a1`, acento hielo `#38bdf8` y filas alternadas `#f0f9ff`. `src/app/shared/report-pdf.ts` centraliza el formato PDF de tareas, horas extras y seguimiento. Los informes tienen texto seleccionable, encabezados repetidos, filas sin cortes cuando caben en una página y numeración final de páginas. El tema de la aplicación no cambia los colores del documento impreso.
 

@@ -32,7 +32,7 @@ class LocalSecurityTest extends AuthTestSupport {
 
     @BeforeEach
     void clearThrottle() {
-        throttle.reset();
+        throttle.resetAll();
     }
 
     private MockHttpServletRequestBuilder login(String password) {
@@ -88,6 +88,30 @@ class LocalSecurityTest extends AuthTestSupport {
     }
 
     @Test
+    void lockOfOneUserDoesNotBlockOthers() throws Exception {
+        for (int i = 0; i < LoginThrottle.MAX_FAILURES; i++) {
+            mvc.perform(login("mala-" + i)).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/auth/login").with(csrf()).param("username", "otra-persona").param("password", "x"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void oldFailuresDoNotAccumulateForever() {
+        var now = new Instant[] {Instant.parse("2026-01-01T00:00:00Z")};
+        var clock = new Clock() {
+            @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+            @Override public Instant instant() { return now[0]; }
+        };
+        var throttle = new LoginThrottle(clock);
+        for (int i = 0; i < LoginThrottle.MAX_FAILURES - 1; i++) throttle.failed("ana");
+        now[0] = now[0].plus(LoginThrottle.WINDOW).plusSeconds(1);
+        throttle.failed("ana");
+        org.junit.jupiter.api.Assertions.assertFalse(throttle.locked("ana"));
+    }
+
+    @Test
     void lockExpiresAfterTheWaitingPeriod() {
         var now = new Instant[] {Instant.parse("2026-01-01T00:00:00Z")};
         var clock = new Clock() {
@@ -96,9 +120,10 @@ class LocalSecurityTest extends AuthTestSupport {
             @Override public Instant instant() { return now[0]; }
         };
         var throttle = new LoginThrottle(clock);
-        for (int i = 0; i < LoginThrottle.MAX_FAILURES; i++) throttle.failed();
-        org.junit.jupiter.api.Assertions.assertTrue(throttle.locked());
+        for (int i = 0; i < LoginThrottle.MAX_FAILURES; i++) throttle.failed("Owner ");
+        org.junit.jupiter.api.Assertions.assertTrue(throttle.locked("owner"));
+        org.junit.jupiter.api.Assertions.assertFalse(throttle.locked("otra-persona"));
         now[0] = now[0].plus(LoginThrottle.LOCK).plusSeconds(1);
-        org.junit.jupiter.api.Assertions.assertFalse(throttle.locked());
+        org.junit.jupiter.api.Assertions.assertFalse(throttle.locked("owner"));
     }
 }

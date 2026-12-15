@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { EMPTY, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
 
-export interface AuthSession { username: string; }
+export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
+export interface AuthSession { username: string; displayName: string; role: Role; }
 interface CsrfToken { headerName: string; token: string; }
 
 /** Ruta interna segura para volver tras el login (evita redirecciones abiertas). */
@@ -20,6 +22,10 @@ export class Auth {
   private readonly http = inject(HttpClient);
   private readonly base = new URL('./', this.document.baseURI);
   readonly account = signal<AuthSession | null>(null);
+  /** OWNER y ADMIN administran usuarios y hacen operaciones masivas. */
+  readonly isAdmin = computed(() => ['OWNER', 'ADMIN'].includes(this.account()?.role ?? ''));
+  /** VIEWER solo lee: la interfaz puede ocultar o deshabilitar lo que escribe. */
+  readonly readOnly = computed(() => this.account()?.role === 'VIEWER');
 
   endpoint(path: string) { return new URL(path, this.base).toString(); }
 
@@ -39,14 +45,33 @@ export class Auth {
     );
   }
 
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.csrf().pipe(switchMap(csrf => this.http.post<void>(this.endpoint('auth/password'),
+      { currentPassword, newPassword }, { headers: { [csrf.headerName]: csrf.token } })));
+  }
+
   logout() {
-    if (typeof window !== 'undefined' && window.location.hostname === '7yrak-server.tail390d34.ts.net') { window.location.assign('https://7yrak-server.tail390d34.ts.net/auth/logout'); return EMPTY; }
     return this.csrf().pipe(
       switchMap(csrf => this.http.post(this.endpoint('auth/logout'), null, { headers: { [csrf.headerName]: csrf.token } })),
       map(() => { this.account.set(null); }),
     );
   }
 }
+
+/**
+ * Solo un 401 cierra la sesión. Un 403 marcado como rechazo por rol (`X-TaskTracker-Denied: role`) impide esa
+ * acción pero la persona sigue dentro y ve el mensaje del servidor.
+ */
+export function endsSession(status: number, _denied?: string | null): boolean {
+  return status === 401;
+}
+
+/** Rutas de administración (Usuarios): quien no administra vuelve al inicio. */
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  return auth.isAdmin() ? true : router.createUrlTree(['/dashboard']);
+};
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(Auth);
@@ -61,6 +86,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(Auth);
   const router = inject(Router);
+  const snack = inject(MatSnackBar);
   const raw = new HttpClient(inject(HttpBackend));
   const api = API_BASE_URL.replace(/\/$/, '');
   if (!(request.url === api || request.url.startsWith(api + '/'))) return next(request);
@@ -70,9 +96,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         switchMap(csrf => next(request.clone({ setHeaders: { [csrf.headerName]: csrf.token } }))),
       );
   return send.pipe(catchError((error: HttpErrorResponse) => {
-    if (error.status === 401) {
+    if (endsSession(error.status, error.headers?.get('X-TaskTracker-Denied'))) {
       auth.account.set(null);
       void router.navigate(['/acceso'], { queryParams: { estado: 'expirada', volver: safeReturnUrl(router.url) } });
+    }
+    if (error.status === 403 && error.headers?.get('X-TaskTracker-Denied') === 'role') {
+      snack.open(error.error?.message ?? 'Tu rol no permite esta acción.', 'Cerrar', { duration: 6000 });
     }
     return throwError(() => error);
   }));

@@ -12,7 +12,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import org.apache.poi.ss.usermodel.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
  * un cambio hecho a mano en el portal de un cambio que viene en el archivo.
  */
 @Service
-@Profile("!kova")
 public class ProductionIncidentService {
     public record Row(String number, String status, Integer priority, String assignee, String summary,
                       LocalDateTime openedAt, LocalDateTime modifiedAt, LocalDateTime targetAt) {}

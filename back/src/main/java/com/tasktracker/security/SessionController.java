@@ -1,14 +1,26 @@
 package com.tasktracker.security;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.security.Principal;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@org.springframework.context.annotation.Profile("!kova")
 public class SessionController {
+
+    public record PasswordChange(@NotBlank @Size(max = 200) String currentPassword, @NotBlank @Size(max = 200) String newPassword) {}
+
+    private final AppUserRepository users;
+    private final UserAdminService admin;
+
+    SessionController(AppUserRepository users, UserAdminService admin) {
+        this.users = users;
+        this.admin = admin;
+    }
 
     @GetMapping("/auth/csrf")
     Map<String, String> csrf(CsrfToken token) {
@@ -17,7 +29,15 @@ public class SessionController {
 
     /** Requiere sesión: sin ella el filtro responde 401 y el front muestra el login. */
     @GetMapping("/auth/session")
-    Map<String, String> session(Principal principal, jakarta.servlet.http.HttpServletRequest request) {
-        return Map.of("username", request.getAttribute("shared.portal.username") instanceof String user ? user : principal.getName());
+    Map<String, Object> session(Principal principal) {
+        AppUser user = users.findByUsername(principal.getName()).orElseThrow();
+        return Map.of("username", user.getUsername(), "displayName", user.getDisplayName(), "role", user.getRole().name());
+    }
+
+    /** Cambio de la propia clave (cualquier rol). */
+    @PostMapping("/auth/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void changePassword(Principal principal, @Valid @RequestBody PasswordChange req) {
+        admin.changeOwnPassword(principal.getName(), req.currentPassword(), req.newPassword());
     }
 }

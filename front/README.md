@@ -1,11 +1,13 @@
 # TaskTracker (frontend)
 
-Angular 21 (componentes standalone, signals) + Angular Material. Aplicación de uso personal.
+Angular 21 (componentes standalone, signals) + Angular Material. 
 
 ## Acceso
 
-Login local contra el backend (`taskTrackerBack`): usuario y contraseña del propietario, sesión por cookie
-`HttpOnly` y token CSRF en cada escritura. El guard (`core/auth.ts`) valida la sesión con `GET auth/session`;
+Login local contra el backend (`back/`): usuario y contraseña propios, sesión por cookie
+`HttpOnly` y token CSRF en cada escritura. `GET auth/session` devuelve usuario, nombre y rol (OWNER, ADMIN, MEMBER, VIEWER);
+OWNER y ADMIN ven la pantalla **Usuarios** (`/usuarios`) y cualquiera puede cambiar su contraseña desde el menú de usuario.
+Un 403 con `X-TaskTracker-Denied: role` solo muestra el mensaje; no cierra la sesión. El guard (`core/auth.ts`) valida la sesión con `GET auth/session`;
 ante un `401` de la API el usuario vuelve a `/acceso` y, tras ingresar, regresa a la pantalla donde estaba.
 
 ## Desarrollo

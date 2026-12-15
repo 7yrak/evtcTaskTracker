@@ -1,6 +1,6 @@
 # Ficha de proyecto y edición en lote
 
-La ficha reúne datos existentes sin modificar el esquema ni crear cuentas nuevas. Utiliza la identidad y sesión del portal Authelia con el propietario verificado `tyrak`.
+La ficha reúne datos existentes sin modificar el esquema. Usa la sesión del login local y sus roles (ver `roles.md`).
 
 ## Ficha
 
