@@ -1,0 +1,13 @@
+**/.git
+**/node_modules
+**/target
+**/dist
+**/.angular
+**/*.md
+!docs/**
+.env
+.env.*
+.github
+Jenkinsfile*
+deploy/deploy.sh
+deploy/bootstrap-owner.sh
