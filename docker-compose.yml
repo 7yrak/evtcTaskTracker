@@ -1,0 +1,77 @@
+# TaskTracker (versión corporativa) — PostgreSQL + API + Web (Apache). Solo Docker Compose, sin Kubernetes.
+# Uso: cp .env.example .env  (completar)  &&  docker compose up -d --build
+name: ${COMPOSE_PROJECT_NAME:-tasktracker}
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tasktracker}
+      POSTGRES_USER: ${DB_USER:-tasktracker}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./back
+    image: ${API_IMAGE:-tasktracker-api}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TASKTRACKER_DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-tasktracker}
+      TASKTRACKER_DB_USER: ${DB_USER:-tasktracker}
+      TASKTRACKER_DB_PASSWORD: ${DB_PASSWORD}
+      TASKTRACKER_USER: ${TASKTRACKER_USER:?Defina TASKTRACKER_USER en .env}
+      TASKTRACKER_PASSWORD_HASH: ${TASKTRACKER_PASSWORD_HASH:?Defina TASKTRACKER_PASSWORD_HASH en .env}
+      # true cuando se accede por HTTPS (TLS_ENABLED=true o un balanceador con TLS delante); false solo para HTTP de prueba
+      TASKTRACKER_COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
+    # Sin puertos publicados: solo la web (Apache) la alcanza por la red interna.
+    networks: [backend, frontend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/web/Dockerfile
+    image: ${WEB_IMAGE:-tasktracker-web}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      TLS_ENABLED: ${TLS_ENABLED:-false}
+      API_URL: http://api:8080
+      PUBLIC_HTTPS_PORT: ${WEB_HTTPS_PORT:-8443}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_HTTP_PORT:-8080}:8080"
+      - "${WEB_BIND:-127.0.0.1}:${WEB_HTTPS_PORT:-8443}:8443"
+    volumes:
+      # Certificados para TLS_ENABLED=true: CERTS_DIR debe contener tls.crt y tls.key
+      - ${CERTS_DIR:-./certs}:/certs:ro
+    networks: [frontend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  backend:
+    internal: true   # la base de datos no tiene salida a Internet ni puertos publicados
+  frontend:
+
+volumes:
+  pgdata:
