@@ -1,6 +1,6 @@
 # TaskTracker (frontend)
 
-Angular 21 (componentes standalone, signals) + Angular Material. 
+Angular 21 (componentes standalone, signals) + Angular Material. Aplicación corporativa de Evertec; el punto de configuración de marca (nombre y logo oficial) es `src/app/core/branding.ts`.
 
 ## Acceso
 

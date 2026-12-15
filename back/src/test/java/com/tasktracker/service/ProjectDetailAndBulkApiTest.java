@@ -36,7 +36,7 @@ class ProjectDetailAndBulkApiTest extends AuthTestSupport {
         task.setStatus(TaskStatus.IN_PROGRESS); task.setPriority(TaskPriority.LOW); task.setProgressActual(35);
         task.setStartDate(LocalDate.of(2026,10,1)); task.setDueDate(LocalDate.of(2026,12,1)); return tasks.save(task);
     }
-    TeamMember member() { return members.save(TeamMember.builder().name("Sergio").email(UUID.randomUUID()+"@example.test").build()); }
+    TeamMember member() { return members.save(TeamMember.builder().name("Ana").email(UUID.randomUUID()+"@example.test").build()); }
     org.springframework.test.web.servlet.ResultActions batch(Map<String,Object> request) throws Exception {
         return mvc.perform(patch("/api/tasks/bulk").with(owner()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(request)));
     }
@@ -96,8 +96,8 @@ class ProjectDetailAndBulkApiTest extends AuthTestSupport {
         var p=project(); var other=project(); var a=task(p,"Tarea de la ficha"); task(other,"No incluir");
         var assigned=member(); var registered=member(); a.setAssignees(new ArrayList<>(List.of(assigned))); tasks.save(a);
         p.setMembers(new HashSet<>(List.of(registered))); p.setStatus(ProjectStatus.CLOSED); projects.save(p);
-        overtime.save(null,new OvertimeRequest(p.getId(),LocalDate.of(2026,11,2),"Sergio","Certificación",new BigDecimal("2.25"),"Por confirmar",false));
-        overtime.save(null,new OvertimeRequest(other.getId(),LocalDate.of(2026,11,2),"Sergio","Otro proyecto",BigDecimal.ONE,"Por confirmar",false));
+        overtime.save(null,new OvertimeRequest(p.getId(),LocalDate.of(2026,11,2),"Ana","Certificación",new BigDecimal("2.25"),"Por confirmar",false));
+        overtime.save(null,new OvertimeRequest(other.getId(),LocalDate.of(2026,11,2),"Ana","Otro proyecto",BigDecimal.ONE,"Por confirmar",false));
         mvc.perform(get("/api/projects/"+p.getId()+"/detail").with(owner())).andExpect(status().isOk())
             .andExpect(jsonPath("$.project.status").value("CLOSED"))
             .andExpect(jsonPath("$.tasks.length()").value(1)).andExpect(jsonPath("$.tasks[0].id").value(a.getId()))

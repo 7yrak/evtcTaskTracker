@@ -93,25 +93,25 @@ class ProductionIncidentTest extends AuthTestSupport {
     }
 
     @Test void responsibleComesFromTheTeamWhenThePersonIsThere() throws Exception {
-        long sergio = member("Sergio Fica"), susana = member("Susana Antilaf");
-        String[][] file = {{"1", "Open", "Fica Troncoso, Sergio Javier"}, {"2", "Open", "Gamboa 0, Jaime"}};
+        long camila = member("Camila Rojas"), susana = member("Diego Morales");
+        String[][] file = {{"1", "Open", "Rojas Soto, Camila Andrea"}, {"2", "Open", "Pérez 0, Luis"}};
         load(excel(file));
-        assertEquals(sergio, saved("1").assigneeId());
-        assertEquals("Sergio Fica", saved("1").row().assignee());
+        assertEquals(camila, saved("1").assigneeId());
+        assertEquals("Camila Rojas", saved("1").row().assignee());
         assertNull(saved("2").assigneeId());
-        assertEquals("Gamboa 0, Jaime", saved("2").row().assignee());
+        assertEquals("Pérez 0, Luis", saved("2").row().assignee());
         assertEquals("SAME", item(service.preview(excel(file)), "1").kind());
 
         service.edit("2", new ProductionIncidentService.Edit(null, null, null, null, susana));
         var diff = item(service.preview(excel(file)), "2").diffs().get(0);
-        assertEquals("Susana Antilaf", diff.current());
+        assertEquals("Diego Morales", diff.current());
         assertTrue(diff.manual());
         load(excel(file));
         assertEquals(susana, saved("2").assigneeId());
 
         db.update("DELETE FROM team_members WHERE id=?", susana);
         assertNull(saved("2").assigneeId());
-        assertEquals("Susana Antilaf", saved("2").row().assignee());
+        assertEquals("Diego Morales", saved("2").row().assignee());
     }
 
     @Test void sameFileAgainHasNoDifferences() throws Exception {

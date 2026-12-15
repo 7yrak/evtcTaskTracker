@@ -161,7 +161,7 @@ public class ProductionIncidentService {
         words.remove("");
         return words;
     }
-    /** «Sergio Fica» es «Fica Troncoso, Sergio Javier»: todas las palabras del nombre corto (mínimo dos) están en el otro. */
+    /** «Camila Rojas» es «Rojas Soto, Camila Andrea»: todas las palabras del nombre corto (mínimo dos) están en el otro. */
     static boolean samePerson(String one, String other) {
         if (Objects.equals(one, other)) return true;
         Set<String> a = words(one), b = words(other);

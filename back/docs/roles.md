@@ -1,7 +1,7 @@
 # Usuarios y roles
 
-TaskTracker (versión independiente) tiene login local: usuarios en la tabla `app_users` con hash BCrypt, sesión por cookie
-`HttpOnly` y CSRF en cada escritura. No usa Authelia, KOVA ni ningún proveedor externo.
+TaskTracker (Evertec) tiene login local: usuarios en la tabla `app_users` con hash BCrypt, sesión por cookie
+`HttpOnly` y CSRF en cada escritura. No usa proveedores de identidad externos.
 `RoleGuardFilter` lee rol y estado del usuario **de la base en cada llamada a `/api/**`**: cambiar un rol o desactivar a
 alguien surte efecto de inmediato, sin esperar a que cierre sesión.
 
