@@ -17,13 +17,17 @@ class OwnerBootstrap implements ApplicationRunner {
     private static final String BCRYPT = "\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}";
 
     private final AppUserRepository users;
+    private final AppProfileRepository profiles;
+    private final ProfileService profileService;
     private final String username;
     private final String passwordHash;
 
-    OwnerBootstrap(AppUserRepository users,
+    OwnerBootstrap(AppUserRepository users, AppProfileRepository profiles, ProfileService profileService,
                    @Value("${tasktracker.auth.username:}") String username,
                    @Value("${tasktracker.auth.password-hash:}") String passwordHash) {
         this.users = users;
+        this.profiles = profiles;
+        this.profileService = profileService;
         this.username = username;
         this.passwordHash = passwordHash;
     }
@@ -31,6 +35,7 @@ class OwnerBootstrap implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        profileService.ensureSystemProfiles();
         if (users.count() > 0) return;
         String name = username.trim().toLowerCase(Locale.ROOT);
         if (!name.matches(UserAdminService.USERNAME) || !passwordHash.matches(BCRYPT)) {
@@ -41,7 +46,7 @@ class OwnerBootstrap implements ApplicationRunner {
         owner.setUsername(name);
         owner.setDisplayName(username.trim());
         owner.setPasswordHash(passwordHash);
-        owner.setRole(UserRole.OWNER);
+        owner.setProfile(profiles.findByCode(AppProfile.OWNER).orElseThrow());
         users.save(owner);
     }
 }

@@ -11,7 +11,6 @@ import com.tasktracker.repository.TeamMemberRepository;
 import com.tasktracker.security.AppUser;
 import com.tasktracker.security.AppUserRepository;
 import com.tasktracker.security.AuthTestSupport;
-import com.tasktracker.security.UserRole;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import javax.sql.DataSource;
@@ -39,19 +38,14 @@ class TeamBulkLoadTest extends AuthTestSupport {
     @Autowired DataSource source;
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
+    @Autowired com.tasktracker.security.AppProfileRepository profiles;
     @Autowired PasswordEncoder encoder;
 
     @BeforeEach void schema() {
         new ResourceDatabasePopulator(new FileSystemResource("src/main/resources/db/migration/V2__capacidad.sql"),
             new FileSystemResource("src/main/resources/db/migration/V3__capacidad_personas.sql"),
             new FileSystemResource("src/main/resources/db/migration/V4__configuracion.sql")).execute(source);
-        for (UserRole role : UserRole.values()) {
-            String name = role.name().toLowerCase();
-            if (users.existsByUsername(name)) continue;
-            AppUser u = new AppUser();
-            u.setUsername(name); u.setDisplayName(name); u.setRole(role); u.setPasswordHash(encoder.encode(PASSWORD));
-            users.save(u);
-        }
+        seedSystemUsers(users, profiles, encoder);
     }
 
     private MockMultipartFile sheet(String[]... rows) throws Exception {
@@ -136,9 +130,9 @@ class TeamBulkLoadTest extends AuthTestSupport {
 
     @Test void onlyOwnerAndAdminCanImportThroughTheApi() throws Exception {
         var file = sheet(new String[]{"Api", "api@example.test", ""});
-        for (UserRole role : new UserRole[]{UserRole.MEMBER, UserRole.VIEWER})
+        for (String role : new String[]{"MEMBER", "VIEWER"})
             mvc.perform(multipart("/api/members/import/preview").file(file)
-                    .with(user(role.name().toLowerCase()).roles(role.name())).with(csrf()))
+                    .with(user(role.toLowerCase()).roles(role)).with(csrf()))
                 .andExpect(status().isForbidden());
         mvc.perform(multipart("/api/members/import/preview").file(file).with(user("admin").roles("ADMIN")).with(csrf()))
             .andExpect(status().isOk()).andExpect(jsonPath("$.toCreate").value(1));

@@ -1,0 +1,91 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Perfiles</h1>
+      <p class="hint">Cada usuario tiene un perfil que define qué puede ver y hacer. Los cambios se aplican de inmediato, sin que nadie cierre sesión.</p>
+    </div>
+    @if (canCreate()) {
+      <button mat-flat-button type="button" (click)="startCreate()"><mat-icon>add</mat-icon>Nuevo perfil</button>
+    }
+  </header>
+
+  <div class="layout">
+    <nav class="list" aria-label="Perfiles">
+      @for (p of profiles(); track p.id) {
+        <button type="button" class="item" [class.selected]="draft()?.id === p.id" [attr.aria-current]="draft()?.id === p.id ? 'true' : null" (click)="open(p)">
+          <strong>{{ p.name }}</strong>
+          <small>{{ p.system ? 'De sistema' : 'Personalizado' }} · {{ p.permissions.length }} permisos · {{ p.userCount }} {{ p.userCount === 1 ? 'usuario' : 'usuarios' }}</small>
+        </button>
+      }
+    </nav>
+
+    @if (draft(); as d) {
+      <form class="card" (ngSubmit)="save()" novalidate>
+        <h2>{{ d.id ? d.name : 'Nuevo perfil' }}</h2>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        @if (d.id && !d.editable) {
+          <p class="note">
+            @if (current()?.code === 'OWNER') { Propietario siempre tiene todos los permisos y no se puede modificar. }
+            @else { Solo consulta: este perfil tiene permisos iguales o superiores a los tuyos, o no tienes permiso para editar perfiles. }
+          </p>
+        }
+        <div class="fields">
+          <label>Nombre
+            <input name="name" [(ngModel)]="d.name" maxlength="60" [disabled]="d.system || !d.editable || busy()" required>
+          </label>
+          <label>Descripción
+            <input name="description" [(ngModel)]="d.description" maxlength="300" [disabled]="d.system || !d.editable || busy()">
+          </label>
+        </div>
+
+        <div class="matrix-wrap" tabindex="0" role="region" aria-label="Matriz de permisos">
+          <table class="matrix">
+            <caption class="sr-only">Permisos del perfil {{ d.name }} por módulo y acción</caption>
+            <thead>
+              <tr>
+                <th scope="col">Módulo</th>
+                @for (c of columns; track c.action) { <th scope="col">{{ c.label }}</th> }
+                <th scope="col"><span class="sr-only">Toda la fila</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of catalog().modules; track m.module) {
+                <tr>
+                  <th scope="row">{{ m.label }}</th>
+                  @for (c of columns; track c.action) {
+                    <td>
+                      @if (actionOf(m, c.action); as perm) {
+                        <input type="checkbox" [checked]="has(perm)" [disabled]="disabled(perm)"
+                          [attr.aria-label]="c.label + ' · ' + m.label"
+                          (change)="toggle(m, perm, $any($event.target).checked)">
+                      } @else { <span class="na" aria-hidden="true">—</span> }
+                    </td>
+                  }
+                  <td class="row-toggle">
+                    @if (d.editable) {
+                      <button type="button" class="link" (click)="toggleModule(m, true)" [disabled]="busy()" [attr.aria-label]="'todo en ' + m.label">todo</button>
+                      <button type="button" class="link" (click)="toggleModule(m, false)" [disabled]="busy()" [attr.aria-label]="'nada en ' + m.label">nada</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">«Ver» es la base de cada módulo: sin ella no se puede operar. Solo puedes otorgar permisos que tú tienes; los demás aparecen deshabilitados.</p>
+
+        <div class="actions">
+          @if (current()?.deletable) {
+            <button mat-button type="button" class="danger" (click)="remove()" [disabled]="busy()"><mat-icon>delete</mat-icon>Eliminar perfil</button>
+          } @else if (d.id && !d.system && auth.can('PROFILES_DELETE') && (current()?.userCount ?? 0) > 0) {
+            <span class="hint">No se puede eliminar mientras tenga usuarios asignados.</span>
+          }
+          <span class="spacer"></span>
+          @if (d.editable && (d.id ? auth.can('PROFILES_EDIT') : canCreate())) {
+            <button mat-flat-button type="submit" [disabled]="busy() || !d.name.trim()">Guardar perfil</button>
+          }
+        </div>
+      </form>
+    }
+  </div>
+</section>

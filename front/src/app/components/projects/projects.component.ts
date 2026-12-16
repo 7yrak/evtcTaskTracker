@@ -20,6 +20,7 @@ import { Project, ProjectStatus } from '../../models/project.model';
 import { ProjectDialogComponent } from '../shared/project-dialog/project-dialog.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { PROJECT_STATUSES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '../../shared/task-ui-utils';
+import { Auth } from '../../core/auth';
 
 @Component({
   selector: 'app-projects',
@@ -34,6 +35,7 @@ import { PROJECT_STATUSES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '
   styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent {
+  readonly auth = inject(Auth);
   private projectService = inject(ProjectService);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);

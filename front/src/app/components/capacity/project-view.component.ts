@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../config/api.config';
+import { Auth } from '../../core/auth';
 
 export interface ProjectDetail {
   project: { id: number; name: string; effortMinutes: number | null; startsOn: string | null };
@@ -23,6 +24,7 @@ const W = 900, H = 240, LEFT = 56, RIGHT = 12, TOP = 14, BOTTOM = 28;
   templateUrl: './project-view.component.html', styleUrls: ['./capacity.component.scss', './project-view.component.scss'],
 })
 export class ProjectViewComponent implements OnChanges {
+  readonly auth = inject(Auth);
   private readonly http = inject(HttpClient);
   private readonly api = API_BASE_URL + '/capacity';
   private req = 0;

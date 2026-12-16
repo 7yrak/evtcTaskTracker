@@ -37,3 +37,5 @@ thead { background: var(--bg-surface); color: var(--text-secondary); }
   .add label { min-width: 0; }
   .table-wrap .name { min-inline-size: 180px; }
 }
+
+fieldset.scope { border: 0; padding: 0; margin: 0; min-width: 0; }

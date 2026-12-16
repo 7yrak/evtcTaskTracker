@@ -19,7 +19,8 @@
     </nav>
 
     <div class="topbar-actions">
-      @if (!isTasksRoute()) {
+      @if (!auth.can('TASKS_CREATE')) {
+      } @else if (!isTasksRoute()) {
         <a mat-flat-button class="quick-task" routerLink="/tasks" aria-label="Nueva tarea">
           <mat-icon>add</mat-icon>Tarea
         </a>

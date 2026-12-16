@@ -1,5 +1,7 @@
 # Usuarios y roles
 
+> Desde la migración V10 los roles son **perfiles de sistema** con permisos editables. Vigente: [`docs/perfiles-y-permisos.md`](../../docs/perfiles-y-permisos.md). Este documento describe el comportamiento original que esos perfiles reproducen.
+
 TaskTracker (Evertec) tiene login local: usuarios en la tabla `app_users` con hash BCrypt, sesión por cookie
 `HttpOnly` y CSRF en cada escritura. No usa proveedores de identidad externos.
 `RoleGuardFilter` lee rol y estado del usuario **de la base en cada llamada a `/api/**`**: cambiar un rol o desactivar a

@@ -101,6 +101,7 @@ function normalizeTaskTableColumnWidths(raw: Partial<TaskTableColumnWidths> | nu
   return widths;
 }
 import { TASK_PRIORITIES, TASK_STATUSES, parseIsoDateLike, formatDateYmd } from '../../shared/task-ui-utils';
+import { Auth } from '../../core/auth';
 
 
 @Component({
@@ -119,6 +120,7 @@ import { TASK_PRIORITIES, TASK_STATUSES, parseIsoDateLike, formatDateYmd } from 
   styleUrl: './tasks.component.scss'
 })
 export class TasksComponent implements AfterViewInit {
+  readonly auth = inject(Auth);
   private hierarchyChange = inject(ChangeDetectorRef);
   rowDrag = new RowDrag('tasks');
   startRowPointer(event: PointerEvent, row: TaskNode) {

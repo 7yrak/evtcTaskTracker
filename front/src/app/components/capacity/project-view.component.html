@@ -45,6 +45,7 @@
     </section>
   }
   <aside class="side">
+  @if(auth.can('CAPACITY_EDIT')){
   <section class="card">
   <h2>Horas del proyecto</h2>
   <div class="tools hours-form">
@@ -63,6 +64,7 @@
     <button class="primary" (click)="assign()" [disabled]="working()||!newPerson">Asignar</button>
   </div>
   </section>
+  }
   </aside>
   </div>
 

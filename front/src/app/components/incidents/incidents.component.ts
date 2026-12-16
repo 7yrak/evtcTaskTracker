@@ -8,6 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../config/api.config';
 import { Member } from '../../models/member.model';
 import { MemberService } from '../../services/member.service';
+import { Auth } from '../../core/auth';
 
 interface Row {
   number: string; status: string; priority: number | null; assignee: string; summary: string;
@@ -47,6 +48,7 @@ const QUICK: { id: Quick; label: string; icon: string; match: (row: Row) => bool
   styleUrl: './incidents.component.scss',
 })
 export class IncidentsComponent implements OnInit {
+  readonly auth = inject(Auth);
   private http = inject(HttpClient);
   private base = `${API_BASE_URL}/production-incidents`;
   private membersApi = inject(MemberService);

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard } from './core/auth';
+import { authGuard, permissionGuard } from './core/auth';
 import { LayoutComponent } from './components/layout/layout.component';
 
 export const routes: Routes = [
@@ -27,7 +27,8 @@ export const routes: Routes = [
       { path: 'capacity', loadComponent: () => import('./components/capacity/capacity.component').then(m => m.CapacityComponent) },
       { path: 'settings', loadComponent: () => import('./components/settings/settings.component').then(m => m.SettingsComponent) },
       { path: 'incidentes', loadComponent: () => import('./components/incidents/incidents.component').then(m => m.IncidentsComponent) },
-      { path: 'usuarios', canActivate: [adminGuard], loadComponent: () => import('./components/users/users.component').then(m => m.UsersComponent) },
+      { path: 'usuarios', canActivate: [permissionGuard], data: { permission: 'USERS_VIEW' }, loadComponent: () => import('./components/users/users.component').then(m => m.UsersComponent) },
+      { path: 'perfiles', canActivate: [permissionGuard], data: { permission: 'PROFILES_VIEW' }, loadComponent: () => import('./components/profiles/profiles.component').then(m => m.ProfilesComponent) },
       { path: 'overtime', loadComponent: () => import('./components/overtime/overtime.component').then(m => m.OvertimeComponent) },
       {
         path: 'team',

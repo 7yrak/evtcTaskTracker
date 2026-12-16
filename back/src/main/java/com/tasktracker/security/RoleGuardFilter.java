@@ -12,15 +12,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.UrlPathHelper;
 
 /**
- * Autorización por rol en cada llamada a la API. El rol y el estado (activo/desactivado) se leen de la base en cada
- * petición, de modo que cambiarlos o desactivar a alguien surte efecto de inmediato, sin esperar a que cierre sesión.
- * Detalle de permisos en {@code docs/roles.md}.
+ * Autorización por permiso en cada llamada a la API. El perfil, sus permisos y el estado (activo/desactivado) se leen de
+ * la base en cada petición, de modo que cambiar el perfil de alguien, editar los permisos de un perfil o desactivar a
+ * una persona surte efecto de inmediato, sin esperar a que cierre sesión. Qué permiso exige cada ruta está en
+ * {@link PermissionPolicy}; detalle en {@code docs/perfiles-y-permisos.md}.
  */
 final class RoleGuardFilter extends OncePerRequestFilter {
 
-    /** Marca los 403 por rol: la sesión sigue válida y la interfaz no debe cerrarla. */
+    /** Marca los 403 por permiso: la sesión sigue válida y la interfaz no debe cerrarla. */
     static final String DENIED_HEADER = "X-TaskTracker-Denied";
-    private static final Set<String> SAFE = Set.of("GET", "HEAD", "OPTIONS");
 
     private final AppUserRepository users;
 
@@ -51,51 +51,25 @@ final class RoleGuardFilter extends OncePerRequestFilter {
             return;
         }
         String path = path(request);
-        if (path.startsWith("/api/") && !allowed(user.getRole(), request.getMethod(), path)) {
-            deny(response, user.getRole());
+        if (path.startsWith("/api/") && !allowed(user.getProfile().grants(), request.getMethod(), path)) {
+            deny(response);
             return;
         }
         chain.doFilter(request, response);
     }
 
-    static boolean allowed(UserRole role, String method, String path) {
-        path = normalize(path);
-        if (path.equals("/api/users") || path.startsWith("/api/users/")) return role.canAdminister();
-        return switch (role) {
-            case OWNER, ADMIN -> true;
-            case VIEWER -> SAFE.contains(method);
-            case MEMBER -> !adminOnly(method, path);
-        };
+    /** Rutas sin mapear se rechazan: agregar un endpoint sin declarar su permiso nunca lo deja abierto. */
+    static boolean allowed(Set<Permission> grants, String method, String path) {
+        Set<Permission> required = PermissionPolicy.required(method, path);
+        if (required == null) return false;
+        return required.isEmpty() || required.stream().anyMatch(grants::contains);
     }
 
-    /**
-     * Operaciones masivas, irreversibles o de administración del equipo: solo OWNER y ADMIN.
-     * MEMBER sigue creando, editando y borrando tareas una a una, y puede editar varias a la vez.
-     */
-    static boolean adminOnly(String method, String path) {
-        if (SAFE.contains(method)) return false;
-        path = normalize(path);
-        return switch (method) {
-            case "DELETE" -> path.equals("/api/tasks") || path.matches("/api/projects/[^/]+") || path.startsWith("/api/members")
-                || path.equals("/api/theme");
-            case "POST" -> path.equals("/api/tasks/bulk-delete") || path.equals("/api/tasks/import/apply")
-                || path.equals("/api/overtime/import/excel") || path.startsWith("/api/members") || path.equals("/api/theme");
-            default -> path.startsWith("/api/members") || path.equals("/api/theme");
-        };
-    }
-
-    private static String normalize(String path) {
-        return path.endsWith("/") && path.length() > 1 ? path.substring(0, path.length() - 1) : path;
-    }
-
-    private static void deny(HttpServletResponse response, UserRole role) throws IOException {
+    private static void deny(HttpServletResponse response) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setHeader(DENIED_HEADER, "role");
         response.setContentType("application/json;charset=UTF-8");
-        String reason = role == UserRole.VIEWER
-            ? "Tu rol es de solo lectura y no permite esta acción."
-            : "Tu rol no permite esta acción. Pídesela a un administrador.";
-        response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"" + reason + "\"}");
+        response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Tu perfil no permite esta acción. Pídesela a un administrador.\"}");
     }
 
     /** Ruta decodificada, igual a la que usa Spring MVC para elegir el controlador (evita %2D y similares). */

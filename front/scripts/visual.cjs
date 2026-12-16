@@ -54,12 +54,59 @@ const tasks = [
     hasChildren: false,
   },
 ];
+// Catálogo de permisos como lo entrega el servidor: módulo -> acciones.
+const modules = [
+  ['TASKS', 'Tareas', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'BULK', 'IMPORT']],
+  ['PROJECTS', 'Proyectos', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
+  ['OVERTIME', 'Horas extras', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'IMPORT']],
+  ['REMINDERS', 'Recordatorios', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
+  ['INCIDENTS', 'Incidentes productivos', ['VIEW', 'EDIT', 'DELETE', 'BULK', 'IMPORT']],
+  ['CAPACITY', 'Capacidad', ['VIEW', 'EDIT']],
+  ['TEAM', 'Equipo', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'IMPORT']],
+  ['CATALOGS', 'Mantenedores', ['EDIT']],
+  ['SETTINGS', 'Configuración (colores)', ['EDIT']],
+  ['USERS', 'Usuarios', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
+  ['PROFILES', 'Perfiles', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
+];
+const actionLabels = { VIEW: 'Ver', CREATE: 'Crear', EDIT: 'Editar', DELETE: 'Eliminar', BULK: 'Acciones masivas', IMPORT: 'Cargar Excel' };
+const allPermissions = modules.flatMap(([m, , acts]) => acts.map((a) => m + '_' + a));
+const viewerPermissions = allPermissions.filter(
+  (p) => p.endsWith('_VIEW') && !p.startsWith('USERS_') && !p.startsWith('PROFILES_'),
+);
+const catalog = {
+  modules: modules.map(([module, label, acts]) => ({
+    module,
+    label,
+    actions: acts.map((action) => ({ action, label: actionLabels[action], permission: module + '_' + action })),
+  })),
+};
+const profile = (id, code, name, system, permissions, userCount, editable) => ({
+  id, code, name, description: null, system, permissions, userCount, assignable: code !== 'OWNER',
+  editable, deletable: !system && userCount === 0, updatedAt: today,
+});
+const profiles = [
+  profile(1, 'OWNER', 'Propietario', true, allPermissions, 1, false),
+  profile(2, 'ADMIN', 'Administrador', true, allPermissions, 1, false),
+  profile(3, 'MEMBER', 'Miembro', true, viewerPermissions.concat(['TASKS_CREATE', 'TASKS_EDIT', 'PROJECTS_CREATE']), 2, true),
+  profile(4, 'VIEWER', 'Solo lectura', true, viewerPermissions, 1, true),
+  profile(5, 'C_SOPORTE', 'Soporte', false, ['TASKS_VIEW', 'INCIDENTS_VIEW', 'INCIDENTS_EDIT'], 0, true),
+];
 // Colores personalizados que se prueban en las rutas «-custom»: deben seguir cumpliendo contraste.
 const customTheme = { accent: '#0A5F3C', header: '#17344A', red: '#B00020', blue: '#1D4ED8', holiday: '#7C3AED', overload: '#FFB4B4' };
-function fixture(u, custom) {
+function fixture(u, custom, viewer = false) {
   const a = u.pathname;
   let json;
-  if (a.endsWith('/auth/session')) json = { username: 'demo', displayName: 'Demo', role: 'OWNER' };
+  if (a.endsWith('/auth/session'))
+    json = viewer
+      ? { username: 'demo', displayName: 'Demo', role: 'VIEWER', profile: { id: 4, code: 'VIEWER', name: 'Solo lectura' }, permissions: viewerPermissions }
+      : { username: 'demo', displayName: 'Demo', role: 'OWNER', profile: { id: 1, code: 'OWNER', name: 'Propietario' }, permissions: allPermissions };
+  else if (a.endsWith('/profiles/catalog')) json = catalog;
+  else if (a.endsWith('/profiles')) json = profiles;
+  else if (a.endsWith('/users'))
+    json = [
+      { id: 1, username: 'owner', displayName: 'Propietario', profile: { id: 1, code: 'OWNER', name: 'Propietario' }, enabled: true, createdAt: today, lastLoginAt: today + 'T10:00:00Z', manageable: true },
+      { id: 2, username: 'ana', displayName: 'Ana Reyes', profile: { id: 3, code: 'MEMBER', name: 'Miembro' }, enabled: true, createdAt: today, lastLoginAt: null, manageable: true },
+    ];
   else if (a.endsWith('/detail'))
     json = { project: projects[0], tasks, members: people, overtime: [] };
   else if (a.endsWith('/tasks')) json = tasks;
@@ -187,7 +234,7 @@ function smallTargets() {
         : [e.outerHTML.slice(0, 130) + ' ' + width + 'x' + height];
     });
 }
-async function check(browser, route, width, theme, custom = false) {
+async function check(browser, route, width, theme, custom = false, viewer = false) {
   const mobile = width === 390;
   const context = await browser.newContext({
     viewport: { width, height: mobile ? 844 : 920 },
@@ -213,7 +260,7 @@ async function check(browser, route, width, theme, custom = false) {
         u.pathname === '/tasktracker/auth/session' ||
         u.pathname.startsWith('/tasktracker/api/')
       ) {
-        const json = fixture(u, custom);
+        const json = fixture(u, custom, viewer);
         if (json !== undefined && r.request().method() === 'GET') {
           responses.add(u.pathname.split('/').pop());
           return r.fulfill({ json });
@@ -242,12 +289,24 @@ async function check(browser, route, width, theme, custom = false) {
       incidentes: 'production-incidents',
       capacity: 'board',
       settings: 'catalogs',
+      perfiles: 'profiles',
+      usuarios: 'users',
     };
     if (!responses.has(required[route])) errors.push('Faltan datos: ' + required[route]);
     if (page.url() !== url || !(await page.locator('h1').first().isVisible()))
       errors.push('Pantalla incorrecta: ' + page.url());
     if ((await page.locator('body.dark-theme').count()) !== Number(theme === 'dark'))
       errors.push('Tema incorrecto');
+    if (viewer && route === 'projects') {
+      for (const name of [/Nuevo proyecto/, /^Editar$/, /^Eliminar$/])
+        if (await page.getByRole('button', { name }).count()) errors.push('Un perfil de solo lectura ve «' + name + '»');
+      if (await page.getByRole('link', { name: 'Usuarios' }).count()) errors.push('Solo lectura ve el menú Usuarios');
+    }
+    if (route === 'perfiles') {
+      await page.getByRole('button', { name: /Soporte/ }).click();
+      await page.getByRole('checkbox', { name: 'Editar · Tareas' }).check();
+      if (!(await page.getByRole('checkbox', { name: 'Ver · Tareas' }).isChecked())) errors.push('Editar no marcó Ver');
+    }
     if (custom && route === 'settings') {
       await page.getByRole('button', { name: 'Colores y marca' }).click();
       await page.locator('app-theme-settings .preview').waitFor();
@@ -255,7 +314,7 @@ async function check(browser, route, width, theme, custom = false) {
     if (custom && !(await page.evaluate(() => document.body.style.getPropertyValue('--accent'))))
       errors.push('Los colores personalizados no se aplicaron');
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    const name = route.replace('/', '-') + '-' + width + '-' + theme + (custom ? '-custom' : '');
+    const name = route.replace('/', '-') + '-' + width + '-' + theme + (custom ? '-custom' : '') + (viewer ? '-viewer' : '');
     await page.screenshot({
       path: 'visual-results/' + name + '.png',
       fullPage: true,
@@ -285,12 +344,15 @@ async function check(browser, route, width, theme, custom = false) {
           'incidentes',
           'capacity',
           'settings',
+          'perfiles',
+          'usuarios',
         ])
           await check(browser, route, width, theme);
     for (const width of [390, 1440])
       for (const theme of ['light', 'dark'])
         for (const route of ['tasks', 'dashboard', 'capacity', 'settings'])
           await check(browser, route, width, theme, true);
+    for (const theme of ['light', 'dark']) await check(browser, 'projects', 1440, theme, false, true);
   } finally {
     await browser.close();
   }

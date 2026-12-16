@@ -4,8 +4,10 @@
       <h1>Incidentes productivos</h1>
       <p>{{ openCount() }} abiertos de {{ incidents().length }}</p>
     </div>
+    @if (auth.can('INCIDENTS_IMPORT')) {
     <input #file type="file" accept=".xlsx" hidden (change)="upload($event)" />
     <button mat-flat-button (click)="file.click()" [disabled]="busy()"><mat-icon>upload</mat-icon> Cargar planilla</button>
+    }
   </header>
 
   @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
@@ -155,8 +157,8 @@
             @for (m of members(); track m.id) { @if (m.active) { <option [value]="m.id">{{ m.name }}</option> } }</select>
         </label>
         <label class="wide">Comentario <input [(ngModel)]="bulkComment" maxlength="2500" placeholder="Se agrega a cada incidente" /></label>
-        <button mat-flat-button (click)="bulkApply()" [disabled]="busy()">Aplicar cambios</button>
-        <button mat-button class="danger" (click)="askDelete(selectedNumbers())" [disabled]="busy()"><mat-icon>delete</mat-icon> Eliminar</button>
+        <button mat-flat-button (click)="bulkApply()" [disabled]="busy() || !auth.can('INCIDENTS_EDIT')">Aplicar cambios</button>
+        <button mat-button class="danger" (click)="askDelete(selectedNumbers())" [disabled]="busy() || !auth.can('INCIDENTS_BULK')"><mat-icon>delete</mat-icon> Eliminar</button>
         <button mat-button (click)="uncheckAll()">Quitar selección</button>
       </div>
     }
@@ -191,13 +193,13 @@
               <td><button type="button" class="link" (click)="toggle(i.row)" [attr.aria-expanded]="selected() === i.row.number">{{ i.row.number }}</button></td>
               <td class="summary">{{ i.row.summary }}@if (i.lastComment) { <small>{{ i.lastComment }}</small> }</td>
               <td>
-                <select class="pill" [attr.data-tone]="tone(i.row.status)" [attr.aria-label]="'Estado de ' + i.row.number" (change)="setStatus(i.row, $any($event.target).value)" [disabled]="busy()">
+                <select class="pill" [attr.data-tone]="tone(i.row.status)" [attr.aria-label]="'Estado de ' + i.row.number" (change)="setStatus(i.row, $any($event.target).value)" [disabled]="busy() || !auth.can('INCIDENTS_EDIT')">
                   @for (s of statuses(); track s) { <option [value]="s" [selected]="s === i.row.status">{{ label(s) }}</option> }
                 </select>
               </td>
               <td><span class="priority" [attr.data-p]="i.row.priority">{{ i.row.priority ?? '—' }}</span></td>
               <td>
-                <select class="responsible" [attr.aria-label]="'Responsable de ' + i.row.number" [disabled]="busy()"
+                <select class="responsible" [attr.aria-label]="'Responsable de ' + i.row.number" [disabled]="busy() || !auth.can('INCIDENTS_EDIT')"
                   (change)="setResponsible(i.row, $any($event.target).value)">
                   <option value="" [selected]="!i.row.assignee">— Sin responsable</option>
                   @if (i.row.assignee && !i.assigneeId) { <option value="text" selected>{{ i.row.assignee }} (planilla)</option> }
@@ -210,7 +212,7 @@
                   <span class="schedule-mark" aria-hidden="true" [class.late]="overdue(i.row)"></span>
                 } {{ i.row.targetAt | date: 'dd-MM-yy HH:mm' }}<small>{{ remaining(i.row) }}</small></td>
               <td class="row-actions"><button type="button" class="icon-btn" [attr.aria-label]="'Eliminar ' + i.row.number" title="Eliminar incidente"
-                (click)="askDelete([i.row.number])" [disabled]="busy()"><mat-icon>delete</mat-icon></button></td>
+                (click)="askDelete([i.row.number])" [disabled]="busy() || !auth.can('INCIDENTS_DELETE')"><mat-icon>delete</mat-icon></button></td>
             </tr>
             @if (selected() === i.row.number) {
               <tr class="detail">
@@ -218,7 +220,7 @@
                   <div class="edit">
                     <label>Prioridad <input type="number" min="1" max="9" [(ngModel)]="priority" /></label>
                     <label class="wide">Comentario de seguimiento <textarea rows="2" maxlength="2500" [(ngModel)]="comment"></textarea></label>
-                    <button mat-flat-button (click)="save(i.row)" [disabled]="busy()">Guardar</button>
+                    <button mat-flat-button (click)="save(i.row)" [disabled]="busy() || !auth.can('INCIDENTS_EDIT')">Guardar</button>
                   </div>
                   <ul class="history">
                     @for (e of log(); track $index) {

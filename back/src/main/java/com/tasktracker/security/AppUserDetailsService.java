@@ -22,6 +22,6 @@ public class AppUserDetailsService implements UserDetailsService {
         AppUser user = users.findByUsername(username.trim().toLowerCase(Locale.ROOT))
             .orElseThrow(() -> new UsernameNotFoundException("Usuario inexistente"));
         return User.withUsername(user.getUsername()).password(user.getPasswordHash())
-            .roles(user.getRole().name()).disabled(!user.isEnabled()).build();
+            .roles(user.getProfile().getCode()).disabled(!user.isEnabled()).build();
     }
 }

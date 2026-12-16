@@ -18,9 +18,11 @@
       </mat-select>
     </mat-form-field>
 
+    @if (auth.can('PROJECTS_CREATE')) {
     <button mat-flat-button color="primary" (click)="openCreate()">
       <mat-icon>add</mat-icon> Nuevo proyecto
     </button>
+    }
   </div>
 
   @if (filteredProjects().length) {
@@ -51,7 +53,7 @@
                 </div>
               </th>
               <td>
-                <button mat-button class="project-status-chip" [matMenuTriggerFor]="statusMenu"
+                <button mat-button class="project-status-chip" [matMenuTriggerFor]="statusMenu" [disabled]="!auth.can('PROJECTS_EDIT')"
                         [attr.aria-label]="'Cambiar estado: ' + (statusLabels[project.status] || 'Sin estado')">
                   <span class="status-dot" [style.background-color]="statusColors[project.status]" aria-hidden="true"></span>
                   {{ statusLabels[project.status] || 'Sin estado' }}
@@ -88,12 +90,16 @@
                   <a mat-button [routerLink]="['/projects', project.id]" [attr.aria-label]="'Ver ficha de ' + project.name">
                     <mat-icon>folder_open</mat-icon>Ver ficha
                   </a>
+                  @if (auth.can('PROJECTS_EDIT')) {
                   <button mat-icon-button color="primary" aria-label="Editar" matTooltip="Editar" (click)="openEdit(project)">
                     <mat-icon>edit</mat-icon>
                   </button>
+                  }
+                  @if (auth.can('PROJECTS_DELETE')) {
                   <button mat-icon-button color="warn" aria-label="Eliminar" matTooltip="Eliminar" (click)="confirmDelete(project)">
                     <mat-icon>delete</mat-icon>
                   </button>
+                  }
                 </div>
               </td>
             </tr>
@@ -110,7 +116,7 @@
         } @else {
           <h3>No hay proyectos</h3>
           <p>Crea tu primer proyecto para empezar a organizar tus tareas.</p>
-          <button mat-flat-button color="primary" (click)="openCreate()">Crear proyecto</button>
+          @if (auth.can('PROJECTS_CREATE')) { <button mat-flat-button color="primary" (click)="openCreate()">Crear proyecto</button> }
         }
       </div>
   }
