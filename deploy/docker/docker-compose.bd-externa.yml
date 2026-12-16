@@ -1,0 +1,10 @@
+# Override: usa un PostgreSQL existente en lugar del contenedor `db`.
+services:
+  db:
+    profiles: ["sin-bd-interna"]      # el servicio db no se levanta
+  api:
+    depends_on: !reset []             # ya no espera al contenedor db
+    environment:
+      TASKTRACKER_DB_URL: ${EXTERNAL_DB_URL:?Defina EXTERNAL_DB_URL}
+      TASKTRACKER_DB_USER: ${EXTERNAL_DB_USER:?Defina EXTERNAL_DB_USER}
+      TASKTRACKER_DB_PASSWORD: ${EXTERNAL_DB_PASSWORD:?Defina EXTERNAL_DB_PASSWORD}
