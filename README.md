@@ -15,6 +15,17 @@ Se versiona y despliega desde este repositorio.
 El nombre de la empresa y el logo se configuran en un solo archivo: [`front/src/app/core/branding.ts`](front/src/app/core/branding.ts).
 Para usar el logo oficial, copie el archivo a `front/public/` e indique su nombre en `logoUrl`. El repositorio no incluye logos ni marcas oficiales de Evertec.
 
+## Colores configurables
+
+Todos los colores se administran desde **Configuración › Apariencia › Colores y marca** (solo OWNER/ADMIN), con vista previa,
+botón «Restaurar» por color y para todo, y verificación de contraste WCAG AA. Se guardan en la base (tabla `app_theme`, API `/api/theme`)
+y aplican a todos los usuarios. Detalle y cómo agregar un color nuevo: [`docs/colores-y-carga-de-equipo.md`](docs/colores-y-carga-de-equipo.md).
+
+## Cargar el equipo por planilla
+
+En **Equipo** (y en **Capacidad › Equipo por día / Disponibilidad**) el botón «Cargar desde Excel» permite descargar una plantilla,
+revisar fila por fila y confirmar. Solo OWNER/ADMIN. Ver [`docs/colores-y-carga-de-equipo.md`](docs/colores-y-carga-de-equipo.md).
+
 Uso interno de Evertec.
 
 Las verificaciones automáticas están en `.github/workflows/`.

@@ -76,10 +76,11 @@ final class RoleGuardFilter extends OncePerRequestFilter {
         if (SAFE.contains(method)) return false;
         path = normalize(path);
         return switch (method) {
-            case "DELETE" -> path.equals("/api/tasks") || path.matches("/api/projects/[^/]+") || path.startsWith("/api/members");
+            case "DELETE" -> path.equals("/api/tasks") || path.matches("/api/projects/[^/]+") || path.startsWith("/api/members")
+                || path.equals("/api/theme");
             case "POST" -> path.equals("/api/tasks/bulk-delete") || path.equals("/api/tasks/import/apply")
-                || path.equals("/api/overtime/import/excel") || path.startsWith("/api/members");
-            default -> path.startsWith("/api/members");
+                || path.equals("/api/overtime/import/excel") || path.startsWith("/api/members") || path.equals("/api/theme");
+            default -> path.startsWith("/api/members") || path.equals("/api/theme");
         };
     }
 

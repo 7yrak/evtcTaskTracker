@@ -17,7 +17,8 @@ Solo OWNER y ADMIN (`RoleGuardFilter.adminOnly`):
 - Borrado masivo (`POST /api/tasks/bulk-delete`) y borrar todas las tareas (`DELETE /api/tasks`).
 - Aplicar una carga masiva (`POST /api/tasks/import/apply`, `POST /api/overtime/import/excel`). La vista previa queda abierta.
 - Borrar un proyecto (`DELETE /api/projects/{id}`).
-- Cualquier cambio en Equipo (`/api/members`).
+- Cualquier cambio en Equipo (`/api/members`), incluida la carga masiva desde Excel.
+- Cambiar o restaurar los colores de la interfaz (`PUT`/`DELETE /api/theme`; leer es libre).
 - Todo `/api/users` (listar, crear, editar, cambiar clave, borrar).
 
 Un rechazo por rol responde 403 con la cabecera `X-TaskTracker-Denied: role` y un `message`. La interfaz muestra el mensaje

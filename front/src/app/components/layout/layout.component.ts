@@ -59,6 +59,7 @@ export class LayoutComponent {
 
   constructor() {
     void this.catalogs.load();
+    void this.theme.load();
   }
 
   isTasksRoute(): boolean {
