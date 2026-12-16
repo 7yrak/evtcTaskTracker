@@ -14,6 +14,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { ReminderDialogComponent } from './reminder-dialog.component';
+import { Auth } from '../../core/auth';
 
 @Component({
   selector: 'app-reminders',
@@ -29,6 +30,7 @@ import { ReminderDialogComponent } from './reminder-dialog.component';
 export class RemindersComponent {
   readonly statuses = REMINDER_STATUSES;
   readonly statusLabels = REMINDER_STATUS_LABELS;
+  readonly auth = inject(Auth);
   private reminderService = inject(ReminderService);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);

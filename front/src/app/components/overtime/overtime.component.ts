@@ -21,6 +21,7 @@ import { MemberService } from '../../services/member.service';
 import { Project } from '../../models/project.model';
 import { Member } from '../../models/member.model';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { Auth } from '../../core/auth';
 interface Entry {
   id?: number;
   projectId: number | null;
@@ -50,6 +51,7 @@ interface Entry {
   styleUrl: './overtime.component.scss',
 })
 export class OvertimeComponent implements OnInit {
+  readonly auth = inject(Auth);
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private projectsApi = inject(ProjectService);

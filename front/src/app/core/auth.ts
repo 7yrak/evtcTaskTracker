@@ -6,8 +6,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
 
-export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
-export interface AuthSession { username: string; displayName: string; role: Role; }
+/** Códigos del catálogo de permisos del servidor (`Permission` en el backend), p. ej. `TASKS_EDIT`. */
+export type PermissionCode = string;
+export interface ProfileRef { id: number; code: string; name: string; }
+export interface AuthSession {
+  username: string; displayName: string; profile: ProfileRef; permissions: PermissionCode[];
+  /** Código del perfil, solo por compatibilidad: la interfaz decide por permisos, nunca por este valor. */
+  role: string;
+}
 interface CsrfToken { headerName: string; token: string; }
 
 /** Ruta interna segura para volver tras el login (evita redirecciones abiertas). */
@@ -22,10 +28,15 @@ export class Auth {
   private readonly http = inject(HttpClient);
   private readonly base = new URL('./', this.document.baseURI);
   readonly account = signal<AuthSession | null>(null);
-  /** OWNER y ADMIN administran usuarios y hacen operaciones masivas. */
-  readonly isAdmin = computed(() => ['OWNER', 'ADMIN'].includes(this.account()?.role ?? ''));
-  /** VIEWER solo lee: la interfaz puede ocultar o deshabilitar lo que escribe. */
-  readonly readOnly = computed(() => this.account()?.role === 'VIEWER');
+  private readonly granted = computed(() => new Set(this.account()?.permissions ?? []));
+
+  /**
+   * ¿Tiene el perfil de la sesión este permiso? Solo ordena la interfaz (ocultar o deshabilitar): quien decide
+   * es siempre el servidor, que revisa el permiso en cada llamada.
+   */
+  can(permission: PermissionCode): boolean { return this.granted().has(permission); }
+  /** Basta con uno de los permisos. */
+  canAny(...permissions: PermissionCode[]): boolean { return permissions.some(p => this.granted().has(p)); }
 
   endpoint(path: string) { return new URL(path, this.base).toString(); }
 
@@ -66,11 +77,12 @@ export function endsSession(status: number, _denied?: string | null): boolean {
   return status === 401;
 }
 
-/** Rutas de administración (Usuarios): quien no administra vuelve al inicio. */
-export const adminGuard: CanActivateFn = () => {
+/** Ruta protegida por permiso (`data: { permission: 'USERS_VIEW' }`): quien no lo tiene vuelve al inicio. */
+export const permissionGuard: CanActivateFn = (route) => {
   const auth = inject(Auth);
   const router = inject(Router);
-  return auth.isAdmin() ? true : router.createUrlTree(['/dashboard']);
+  const needed = route.data['permission'] as PermissionCode | undefined;
+  return !needed || auth.can(needed) ? true : router.createUrlTree(['/dashboard']);
 };
 
 export const authGuard: CanActivateFn = (_route, state) => {

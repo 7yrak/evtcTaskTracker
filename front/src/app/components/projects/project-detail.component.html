@@ -7,7 +7,7 @@
   } @else if (data(); as detail) {
     <header class="project-hero">
       <div class="project-heading"><span class="project-mark" [style.background]="detail.project.color"></span><div><p class="eyebrow">FICHA DEL PROYECTO</p><h1>{{ detail.project.name }}</h1><span class="status-pill">{{ projectStatusLabels[detail.project.status] }}</span></div></div>
-      <button mat-stroked-button (click)="editProject()"><mat-icon>edit</mat-icon>Editar proyecto</button>
+      @if (auth.can('PROJECTS_EDIT')) { <button mat-stroked-button (click)="editProject()"><mat-icon>edit</mat-icon>Editar proyecto</button> }
       <p class="description">{{ detail.project.description || 'Este proyecto aún no tiene una descripción.' }}</p>
       <div class="project-meta"><span><mat-icon>event</mat-icon>Inicio: {{ summary().start ? (summary().start | date:'dd/MM/yyyy') : 'Sin fecha' }}</span><span><mat-icon>flag</mat-icon>Entrega: {{ summary().end ? (summary().end | date:'dd/MM/yyyy') : 'Sin fecha' }}</span><span><mat-icon>group</mat-icon>{{ detail.members.length }} personas vinculadas</span></div>
     </header>
@@ -34,7 +34,7 @@
       </mat-tab>
       <mat-tab label="Tareas">
         <div class="tab-content">
-          <div class="section-toolbar"><div><h2>Tareas del proyecto</h2><p class="muted">Los grupos conservan su jerarquía. Selecciona tareas ejecutables para editar en lote.</p></div><button mat-flat-button (click)="editBatch()" [disabled]="!selected().size || selected().size > 500"><mat-icon>edit_note</mat-icon>Editar selección ({{ selected().size }})</button></div>
+          <div class="section-toolbar"><div><h2>Tareas del proyecto</h2><p class="muted">Los grupos conservan su jerarquía. Selecciona tareas ejecutables para editar en lote.</p></div><button mat-flat-button (click)="editBatch()" [disabled]="!auth.can('TASKS_EDIT') || !selected().size || selected().size > 500"><mat-icon>edit_note</mat-icon>Editar selección ({{ selected().size }})</button></div>
           <div class="selection-strip"><mat-checkbox [checked]="allSelected()" [indeterminate]="selected().size > 0 && !allSelected()" (change)="selectAll($event.checked)" [disabled]="!leaves().length">Seleccionar tareas (máximo 500)</mat-checkbox>@if (selected().size) { <button mat-button (click)="selectAll(false)">Limpiar selección</button> }</div>
           <div class="table-scroll"><table class="detail-table"><thead><tr><th>Selección</th><th>Tarea</th><th>Responsables</th><th>Estado</th><th>Prioridad</th><th>Vencimiento</th><th>Avance</th><th>Acción</th></tr></thead><tbody>
             @for (row of taskRows(); track row.task.id) { <tr [class.group-row]="row.task.hasChildren"><td><mat-checkbox [checked]="selected().has(row.task.id)" [disabled]="row.task.hasChildren || (!selected().has(row.task.id) && selected().size >= 500)" (change)="toggle(row.task.id,$event.checked)" [aria-label]="'Seleccionar ' + row.task.title" /></td><td><span class="task-title" [style.padding-left.px]="row.level * 16">@if(row.task.hasChildren) { <mat-icon>account_tree</mat-icon> }{{ row.task.title }}</span></td><td>{{ row.task.assigneeNames?.join(', ') || 'Sin asignar' }}</td><td><span class="status-pill" [class.blocked]="row.task.status === 'BLOCKED'">{{ statusLabels[row.task.status] }}</span></td><td>{{ priorityLabels[row.task.priority] }}</td><td [class.overdue]="overdue(row.task)" [class.today]="row.task.dueDate === today"><span class="schedule">

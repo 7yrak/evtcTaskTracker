@@ -16,7 +16,7 @@ import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 
 /**
- * Acceso local con usuarios propios (tabla {@code app_users}, hashes BCrypt) y roles OWNER/ADMIN/MEMBER/VIEWER.
+ * Acceso local con usuarios propios (tabla {@code app_users}, hashes BCrypt) y perfiles con permisos.
  * Sin proveedores de identidad externos. La API privada exige sesión (cookie HttpOnly) y CSRF; el login tiene freno
  * por usuario ({@link LoginThrottle}) y cada llamada pasa por {@link RoleGuardFilter}.
  */

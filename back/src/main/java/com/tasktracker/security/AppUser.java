@@ -28,9 +28,10 @@ public class AppUser {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private UserRole role;
+    /** Perfil asignado: define qué puede hacer. La columna legada {@code role} quedó sin uso (ver V10). */
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "profile_id", nullable = false)
+    private AppProfile profile;
 
     @Column(nullable = false)
     private boolean enabled = true;

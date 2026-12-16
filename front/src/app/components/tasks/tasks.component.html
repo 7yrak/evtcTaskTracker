@@ -14,10 +14,12 @@
             matTooltip="Exporta la vista actual de la tabla a un archivo PDF.">
       <mat-icon>picture_as_pdf</mat-icon> Exportar PDF
     </button>
+    @if (auth.can('TASKS_IMPORT')) {
     <button mat-stroked-button (click)="openBulkLoad()" style="margin-right:8px"
             matTooltip="Crea varias tareas a la vez desde una plantilla Excel.">
       <mat-icon>playlist_add</mat-icon> Carga masiva
     </button>
+    }
     <mat-button-toggle-group [ngModel]="viewMode" (ngModelChange)="setViewMode($event)" style="margin-right:8px">
       <mat-button-toggle value="table" aria-label="Vista de Tabla" matTooltip="Vista de Tabla"><mat-icon>table_rows</mat-icon></mat-button-toggle>
       <mat-button-toggle value="kanban" aria-label="Vista de Tablero Kanban" matTooltip="Vista de Tablero Kanban"><mat-icon>view_column</mat-icon></mat-button-toggle>
@@ -86,8 +88,8 @@
     <mat-checkbox [checked]="allVisibleSelected()" [indeterminate]="selectedTaskIds().size > 0 && !allVisibleSelected()"
       (change)="selectVisibleTasks($event.checked)" [disabled]="!selectableTasks().length">Seleccionar visibles</mat-checkbox>
     <span>{{ selectedTaskIds().size }} seleccionadas <small>· máximo 500 · los grupos se calculan desde sus subtareas</small></span>
-    <button mat-flat-button (click)="openBulkEdit()" [disabled]="!selectedTaskIds().size || selectedTaskIds().size > 500"><mat-icon>edit_note</mat-icon>Editar selección</button>
-    <button mat-stroked-button class="bulk-delete" (click)="confirmBulkDelete()" [disabled]="!selectedTaskIds().size || selectedTaskIds().size > 500"><mat-icon>delete</mat-icon> Eliminar selección</button>
+    <button mat-flat-button (click)="openBulkEdit()" [disabled]="!auth.can('TASKS_EDIT') || !selectedTaskIds().size || selectedTaskIds().size > 500"><mat-icon>edit_note</mat-icon>Editar selección</button>
+    <button mat-stroked-button class="bulk-delete" (click)="confirmBulkDelete()" [disabled]="!auth.can('TASKS_BULK') || !selectedTaskIds().size || selectedTaskIds().size > 500"><mat-icon>delete</mat-icon> Eliminar selección</button>
     @if (selectedTaskIds().size) { <button mat-button (click)="selectVisibleTasks(false)">Limpiar selección</button> }
   </div>
   <!-- Tabla árbol -->
@@ -455,22 +457,26 @@
                   <mat-icon>close</mat-icon>
                 </button>
               } @else {
+                @if (auth.can('TASKS_EDIT')) {
                 <button mat-icon-button class="action-btn" color="primary" aria-label="Editar en la tabla" matTooltip="Editar en la tabla" (click)="startInlineEdit(node, $event)">
                   <mat-icon>edit</mat-icon>
                 </button>
                 <button mat-icon-button class="action-btn" aria-label="Editar en modal" matTooltip="Editar en modal" (click)="openEdit(node, $event)">
                   <mat-icon>edit_note</mat-icon>
                 </button>
+                }
                 <button mat-icon-button class="action-btn"
-                        [disabled]="!canBeParent(node)"
+                        [disabled]="!canBeParent(node) || !auth.can('TASKS_CREATE')"
                         aria-label="Agregar subtarea" matTooltip="Agregar subtarea"
                         (click)="openCreate(node.id)"
                         style="color:var(--purple-text)">
                   <mat-icon>add_circle_outline</mat-icon>
                 </button>
+                @if (auth.can('TASKS_DELETE')) {
                 <button mat-icon-button class="action-btn" color="warn" aria-label="Eliminar" matTooltip="Eliminar" (click)="confirmDelete(node)">
                   <mat-icon>delete</mat-icon>
                 </button>
+                }
               }
             </div>
           </td>
@@ -527,9 +533,11 @@
                   {{ task.projectName }}
                 </span>
               </div>
+              @if (auth.can('TASKS_EDIT')) {
               <button mat-icon-button class="kanban-edit-btn" (click)="openEdit(task, $event)" matTooltip="Editar tarea">
                 <mat-icon>edit</mat-icon>
               </button>
+              }
             </div>
             
             <div class="hierarchy-trace" *ngIf="task.hierarchyPath && task.hierarchyPath.length > 0">

@@ -8,5 +8,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     boolean existsByUsername(String username);
 
-    long countByRoleAndEnabledTrue(UserRole role);
+    long countByProfileCodeAndEnabledTrue(String code);
+
+    long countByProfileId(Long profileId);
 }

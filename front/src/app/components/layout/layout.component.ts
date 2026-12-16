@@ -49,9 +49,17 @@ export class LayoutComponent {
     { label: 'Recordatorios', icon: 'notifications', route: '/reminders' }
   ];
 
-  /** Entradas del menú: Usuarios solo para OWNER/ADMIN. */
-  readonly items = computed(() =>
-    this.auth.isAdmin() ? [...this.navItems, { label: 'Usuarios', icon: 'manage_accounts', route: '/usuarios' }] : this.navItems);
+  /** Entradas del menú según los permisos del perfil: cada módulo pide poder verlo. */
+  private readonly viewPermission: Record<string, string> = {
+    '/projects': 'PROJECTS_VIEW', '/tasks': 'TASKS_VIEW', '/capacity': 'CAPACITY_VIEW', '/incidentes': 'INCIDENTS_VIEW',
+    '/overtime': 'OVERTIME_VIEW', '/team': 'TEAM_VIEW', '/reminders': 'REMINDERS_VIEW',
+  };
+
+  readonly items = computed(() => [
+    ...this.navItems.filter(i => !this.viewPermission[i.route] || this.auth.can(this.viewPermission[i.route])),
+    ...(this.auth.can('USERS_VIEW') ? [{ label: 'Usuarios', icon: 'manage_accounts', route: '/usuarios' }] : []),
+    ...(this.auth.can('PROFILES_VIEW') ? [{ label: 'Perfiles', icon: 'admin_panel_settings', route: '/perfiles' }] : []),
+  ]);
 
   changePassword() {
     this.dialog.open(ChangePasswordDialogComponent, { width: '420px', maxWidth: '95vw' });

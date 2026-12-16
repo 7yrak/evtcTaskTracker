@@ -20,6 +20,7 @@ import { PROJECT_STATUS_LABELS, formatDateYmd } from '../../shared/task-ui-utils
 import { TaskBulkDialogComponent } from '../shared/task-bulk-dialog/task-bulk-dialog.component';
 import { ProjectDialogComponent } from '../shared/project-dialog/project-dialog.component';
 import { TaskDialogComponent } from '../shared/task-dialog/task-dialog.component';
+import { Auth } from '../../core/auth';
 
 @Component({
   selector:'app-project-detail',
@@ -28,6 +29,7 @@ import { TaskDialogComponent } from '../shared/task-dialog/task-dialog.component
   templateUrl:'./project-detail.component.html', styleUrl:'./project-detail.component.scss',
 })
 export class ProjectDetailComponent {
+  readonly auth = inject(Auth);
   private api = inject(ProjectService);
   private membersApi = inject(MemberService);
   private tasksApi = inject(TaskService);

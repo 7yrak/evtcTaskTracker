@@ -78,3 +78,5 @@ header { flex-wrap: wrap; }
   table.grid th.name { min-width: 144px; max-width: 144px; }
   .tools label { min-width: 0; }
 }
+
+fieldset.scope { border: 0; padding: 0; margin: 0; min-width: 0; }

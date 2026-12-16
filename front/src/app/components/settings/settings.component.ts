@@ -19,7 +19,7 @@ const FIXED = 'Puedes agregar valores. Los que trae el sistema se renombran, ord
 export class SettingsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly auth = inject(Auth);
+  readonly auth = inject(Auth);
   private readonly catalogs = inject(CatalogService);
   private readonly capacity = `${API_BASE_URL}/capacity`;
 
@@ -44,11 +44,18 @@ export class SettingsComponent implements OnInit {
     ] },
   ];
   /** Apariencia es global: solo la ven quienes pueden cambiarla. */
-  readonly sections = this.allSections.filter(g => g.group !== 'Apariencia' || this.auth.isAdmin());
+  readonly sections = this.allSections.filter(g => g.group !== 'Apariencia' || this.auth.can('SETTINGS_EDIT'));
   readonly days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   readonly regions = REGIONS;
 
   readonly section = signal<Section>(this.sections[0].items[0]);
+
+  /** Sin el permiso de editar la sección abierta, sus controles quedan deshabilitados (el servidor igual lo rechazaría). */
+  locked(): boolean {
+    const id = this.section().id;
+    if (id === 'theme') return !this.auth.can('SETTINGS_EDIT');
+    return !this.auth.can(['week', 'holidays', 'hours'].includes(id) ? 'CAPACITY_EDIT' : 'CATALOGS_EDIT');
+  }
 
   openById(id: string) {
     const target = this.sections.flatMap(g => g.items).find(s => s.id === id);

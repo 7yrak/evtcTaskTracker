@@ -5,12 +5,14 @@
       <p>Registro por proyecto, persona y tema.</p>
     </div>
     <div class="header-actions">
-      <input #excelInput type="file" accept=".xlsx" hidden (change)="importExcel($event)" />
+      @if (auth.can('OVERTIME_IMPORT')) {
+<input #excelInput type="file" accept=".xlsx" hidden (change)="importExcel($event)" />
       <button mat-stroked-button (click)="excelInput.click()"
         [disabled]="loading || busy || exporting || modal || inlineId !== null"
         matTooltip="Reemplaza todas las horas extras con el contenido del Excel, sin importar los filtros.">
         <mat-icon>upload</mat-icon> Cargar Excel
       </button>
+}
       <button
         mat-stroked-button
         (click)="downloadExcel()"
@@ -25,9 +27,9 @@
         [disabled]="loading || busy || exporting || !filtered.length"
       >
         <mat-icon>picture_as_pdf</mat-icon> PDF</button
-      ><button mat-flat-button (click)="open()" [disabled]="busy">
+      >@if (auth.can('OVERTIME_CREATE')) {<button mat-flat-button (click)="open()" [disabled]="busy">
         <mat-icon>add</mat-icon> Registrar horas
-      </button>
+      </button>}
     </div>
   </div>
   @if (error) {
@@ -102,10 +104,10 @@
   @if (selection.length) {
     <div class="selection-bar" role="group" aria-label="Acciones sobre los registros seleccionados">
       <strong>{{ selection.length }} seleccionados · {{ selectionHours | number: '1.0-2' }} h</strong>
-      <button mat-flat-button (click)="setSent(true)" [disabled]="!canSet(true)">
+      <button mat-flat-button (click)="setSent(true)" [disabled]="!canSet(true) || !auth.can('OVERTIME_EDIT')">
         <mat-icon>send</mat-icon> Marcar como Enviada
       </button>
-      <button mat-stroked-button (click)="setSent(false)" [disabled]="!canSet(false)">
+      <button mat-stroked-button (click)="setSent(false)" [disabled]="!canSet(false) || !auth.can('OVERTIME_EDIT')">
         <mat-icon>undo</mat-icon> Volver a Pendiente
       </button>
       <button mat-stroked-button (click)="clearSelection()" [disabled]="busy">Quitar selección</button>
@@ -242,7 +244,7 @@
                   mat-icon-button
                   class="action-btn"
                   matTooltip="Editar en tabla" aria-label="Editar en tabla"
-                  [disabled]="busy"
+                  [disabled]="busy || !auth.can('OVERTIME_EDIT')"
                   (click)="open(e, true)"
                 >
                   <mat-icon>edit</mat-icon></button
@@ -250,7 +252,7 @@
                   mat-icon-button
                   class="action-btn"
                   matTooltip="Editar en modal" aria-label="Editar en modal"
-                  [disabled]="busy"
+                  [disabled]="busy || !auth.can('OVERTIME_EDIT')"
                   (click)="open(e)"
                 >
                   <mat-icon>edit_note</mat-icon></button
@@ -258,7 +260,7 @@
                   mat-icon-button
                   class="action-btn"
                   matTooltip="Eliminar" aria-label="Eliminar"
-                  [disabled]="busy"
+                  [disabled]="busy || !auth.can('OVERTIME_DELETE')"
                   (click)="remove(e)"
                 >
                   <mat-icon>delete</mat-icon>

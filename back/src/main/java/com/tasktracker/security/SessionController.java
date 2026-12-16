@@ -31,7 +31,12 @@ public class SessionController {
     @GetMapping("/auth/session")
     Map<String, Object> session(Principal principal) {
         AppUser user = users.findByUsername(principal.getName()).orElseThrow();
-        return Map.of("username", user.getUsername(), "displayName", user.getDisplayName(), "role", user.getRole().name());
+        AppProfile profile = user.getProfile();
+        var permissions = profile.grants().stream().map(Permission::name).toList();
+        // "role" se conserva con el código del perfil por compatibilidad con interfaces anteriores.
+        return Map.of("username", user.getUsername(), "displayName", user.getDisplayName(), "role", profile.getCode(),
+            "profile", Map.of("id", profile.getId(), "code", profile.getCode(), "name", profile.getName()),
+            "permissions", permissions);
     }
 
     /** Cambio de la propia clave (cualquier rol). */

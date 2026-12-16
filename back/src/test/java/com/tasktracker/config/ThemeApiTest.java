@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.tasktracker.security.AppUser;
 import com.tasktracker.security.AppUserRepository;
 import com.tasktracker.security.AuthTestSupport;
-import com.tasktracker.security.UserRole;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,17 +28,12 @@ class ThemeApiTest extends AuthTestSupport {
     @Autowired MockMvc mvc;
     @Autowired DataSource source;
     @Autowired AppUserRepository users;
+    @Autowired com.tasktracker.security.AppProfileRepository profiles;
     @Autowired PasswordEncoder encoder;
 
     @BeforeEach void schema() {
         new ResourceDatabasePopulator(new FileSystemResource("src/main/resources/db/migration/V9__tema_colores.sql")).execute(source);
-        for (UserRole role : UserRole.values()) {
-            String name = role.name().toLowerCase();
-            if (users.existsByUsername(name)) continue;
-            AppUser u = new AppUser();
-            u.setUsername(name); u.setDisplayName(name); u.setRole(role); u.setPasswordHash(encoder.encode(PASSWORD));
-            users.save(u);
-        }
+        seedSystemUsers(users, profiles, encoder);
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor as(String role) {

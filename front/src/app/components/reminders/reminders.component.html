@@ -2,9 +2,11 @@
   <div class="page-header">
     <h1 class="page-title">Recordatorios</h1>
     <span class="spacer"></span>
+    @if (auth.can('REMINDERS_CREATE')) {
     <button mat-flat-button color="primary" (click)="openCreate()">
       <mat-icon>add</mat-icon> Nuevo Recordatorio
     </button>
+    }
   </div>
 
   <div class="table-wrapper" tabindex="0" role="region" aria-label="Recordatorios">
@@ -79,15 +81,19 @@
               <mat-icon>close</mat-icon>
             </button>
           } @else {
+            @if (auth.can('REMINDERS_EDIT')) {
             <button mat-icon-button color="primary" (click)="startInlineEdit(r, $event)" matTooltip="Editar en tabla">
               <mat-icon>edit</mat-icon>
             </button>
             <button mat-icon-button color="accent" (click)="openEditDialog(r)" matTooltip="Editar completo">
               <mat-icon>open_in_new</mat-icon>
             </button>
+            }
+            @if (auth.can('REMINDERS_DELETE')) {
             <button mat-icon-button color="warn" (click)="delete(r.id!)" matTooltip="Eliminar">
               <mat-icon>delete</mat-icon>
             </button>
+            }
           }
         </td>
       </ng-container>
