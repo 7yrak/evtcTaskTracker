@@ -19,12 +19,12 @@ vm.runInNewContext(outputText, {
 const { safeReturnUrl } = exportsForTest;
 
 test('acepta rutas internas', () => {
-  assert.equal(safeReturnUrl('/tasks'), '/tasks');
+  assert.equal(safeReturnUrl('/capacity'), '/capacity');
   assert.equal(safeReturnUrl('/overtime?projectId=2'), '/overtime?projectId=2');
 });
 
-test('sin destino válido vuelve al dashboard', () => {
-  for (const value of [null, undefined, '', 'tasks', 'https://evil.example', '//evil.example', '/\\evil', '/acceso', '/acceso?estado=expirada', '/' + 'a'.repeat(600)]) {
-    assert.equal(safeReturnUrl(value), '/dashboard', String(value));
+test('sin destino válido vuelve a Capacidad', () => {
+  for (const value of [null, undefined, '', 'capacity', 'https://evil.example', '//evil.example', '/\\evil', '/acceso', '/acceso?estado=expirada', '/' + 'a'.repeat(600)]) {
+    assert.equal(safeReturnUrl(value), '/capacity', String(value));
   }
 });

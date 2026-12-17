@@ -39,11 +39,8 @@ export class LayoutComponent {
   }
 
   navItems = [
-    { label: 'Dashboard',     icon: 'dashboard',     route: '/dashboard' },
+    { label: 'Capacidad',     icon: 'date_range',    route: '/capacity' },
     { label: 'Proyectos',     icon: 'folder',        route: '/projects' },
-    { label: 'Tareas',        icon: 'task_alt',      route: '/tasks' },
-    { label: 'Capacidad', icon: 'date_range', route: '/capacity' },
-    { label: 'Incidentes', icon: 'report_problem', route: '/incidentes' },
     { label: 'Horas extras', icon: 'more_time', route: '/overtime' },
     { label: 'Equipo',        icon: 'group',         route: '/team' },
     { label: 'Recordatorios', icon: 'notifications', route: '/reminders' }
@@ -51,7 +48,7 @@ export class LayoutComponent {
 
   /** Entradas del menú según los permisos del perfil: cada módulo pide poder verlo. */
   private readonly viewPermission: Record<string, string> = {
-    '/projects': 'PROJECTS_VIEW', '/tasks': 'TASKS_VIEW', '/capacity': 'CAPACITY_VIEW', '/incidentes': 'INCIDENTS_VIEW',
+    '/projects': 'PROJECTS_VIEW', '/capacity': 'CAPACITY_VIEW',
     '/overtime': 'OVERTIME_VIEW', '/team': 'TEAM_VIEW', '/reminders': 'REMINDERS_VIEW',
   };
 
@@ -70,9 +67,6 @@ export class LayoutComponent {
     void this.theme.load();
   }
 
-  isTasksRoute(): boolean {
-    return this.router.url.includes('/tasks');
-  }
   isOvertimeRoute(): boolean {
     return this.router.url.split('?')[0] === '/overtime';
   }

@@ -26,36 +26,15 @@ final class PermissionPolicy {
         if (p.length < 3 || !p[1].equals("api")) return null;
         int n = p.length - 3; // segmentos después del módulo
         return switch (p[2]) {
-            case "stats" -> read && n == 0 ? AUTHENTICATED : null;
             case "theme" -> n != 0 ? null : read ? AUTHENTICATED : isOneOf(method, "PUT", "DELETE") ? Set.of(SETTINGS_EDIT) : null;
             case "catalogs" -> read ? AUTHENTICATED : Set.of(CATALOGS_EDIT);
-            case "tasks" -> tasks(method, p, n);
             case "projects" -> projects(method, p, n);
             case "overtime" -> overtime(method, p, n);
             case "reminders" -> reminders(method, p, n);
-            case "production-incidents" -> incidents(method, p, n);
             case "capacity" -> read ? Set.of(CAPACITY_VIEW) : Set.of(CAPACITY_EDIT);
             case "members" -> members(method, p, n);
             case "users" -> users(method, p, n);
             case "profiles" -> profiles(method, p, n);
-            default -> null;
-        };
-    }
-
-    private static Set<Permission> tasks(String m, String[] p, int n) {
-        String a = n >= 1 ? p[3] : "";
-        if (SAFE.contains(m)) return Set.of(TASKS_VIEW);
-        return switch (m) {
-            case "POST" -> n == 0 ? Set.of(TASKS_CREATE)
-                : n == 1 && a.equals("bulk-delete") ? Set.of(TASKS_BULK)
-                : n == 2 && a.equals("export") && p[4].equals("view") ? Set.of(TASKS_VIEW)
-                : n == 2 && a.equals("import") && isOneOf(p[4], "preview", "apply") ? Set.of(TASKS_IMPORT)
-                : n == 2 && p[4].equals("comments") ? Set.of(TASKS_EDIT) : null;
-            case "PUT" -> n == 1 ? Set.of(TASKS_EDIT) : n == 3 && p[4].equals("comments") ? Set.of(TASKS_EDIT) : null;
-            case "PATCH" -> a.equals("bulk") && n == 1 ? Set.of(TASKS_EDIT)
-                : n == 2 && isOneOf(p[4], "status", "hierarchy") ? Set.of(TASKS_EDIT) : null;
-            case "DELETE" -> n == 0 ? Set.of(TASKS_BULK) : n == 1 ? Set.of(TASKS_DELETE)
-                : n == 3 && p[4].equals("comments") ? Set.of(TASKS_EDIT) : null;
             default -> null;
         };
     }
@@ -89,20 +68,6 @@ final class PermissionPolicy {
             case "POST" -> n == 0 ? Set.of(REMINDERS_CREATE) : n == 2 && p[4].equals("comments") ? Set.of(REMINDERS_EDIT) : null;
             case "PUT" -> n == 1 ? Set.of(REMINDERS_EDIT) : null;
             case "DELETE" -> n == 1 ? Set.of(REMINDERS_DELETE) : null;
-            default -> null;
-        };
-    }
-
-    private static Set<Permission> incidents(String m, String[] p, int n) {
-        String a = n >= 1 ? p[3] : "";
-        if (SAFE.contains(m)) return Set.of(INCIDENTS_VIEW);
-        return switch (m) {
-            case "POST" -> n != 1 ? null
-                : a.equals("bulk-edit") ? Set.of(INCIDENTS_EDIT)
-                : a.equals("bulk-delete") ? Set.of(INCIDENTS_BULK)
-                : isOneOf(a, "preview", "apply") ? Set.of(INCIDENTS_IMPORT) : null;
-            case "PUT" -> n == 1 ? Set.of(INCIDENTS_EDIT) : null;
-            case "DELETE" -> n == 1 ? Set.of(INCIDENTS_DELETE) : null;
             default -> null;
         };
     }

@@ -22,115 +22,6 @@ html, body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-body.dark-theme app-dashboard {
-  .executive-hero,
-  .analysis-card,
-  .insight-chip,
-  .critical-project-card,
-  .critical-projects-section,
-  .projects-summary-card,
-  .team-card,
-  .team-card-item,
-  .critical-tasks-card {
-    background: var(--bg-card) !important;
-    border-color: var(--border) !important;
-    box-shadow: none;
-    color: var(--text-primary) !important;
-  }
-
-  .hero-metric {
-    background: var(--bg-card) !important;
-    border-color: var(--border) !important;
-    box-shadow: none;
-  }
-
-  .analysis-card h3,
-  .analysis-card h4,
-  .analysis-card .card-kicker,
-  .analysis-card .comparison-values,
-  .analysis-card .weekly-label,
-  .analysis-card .ranking-meta,
-  .analysis-card .cycle-count,
-  .analysis-card .sla-name,
-  .analysis-card .stale-badge,
-  .analysis-card .muted {
-    color: var(--text-secondary) !important;
-  }
-
-  .analysis-card .analysis-card-header h3,
-  .analysis-card .status-bar-value,
-  .analysis-card .cycle-value,
-  .analysis-card .sla-value,
-  .analysis-card .ranking-name,
-  .analysis-card .cycle-name,
-  .analysis-card .status-bar-meta,
-  .analysis-card .comparison-label {
-    color: var(--text-primary) !important;
-  }
-
-  .analysis-card .status-bar-track,
-  .analysis-card .ranking-track,
-  .analysis-card .comparison-track,
-  .analysis-card .member-stats-row .stat,
-  .analysis-card .sla-row,
-  .analysis-card .stale-row {
-    background: var(--bg-card) !important;
-    border-color: var(--border) !important;
-  }
-
-  .analysis-card .member-stats-row {
-    border-bottom-color: var(--border-subtle) !important;
-  }
-
-  .analysis-card .comparison-values .muted,
-  .analysis-card .status-bar-meta,
-  .analysis-card .weekly-label,
-  .analysis-card .cycle-count,
-  .analysis-card .metric-label,
-  .analysis-card .metric-value,
-  .analysis-card .sla-row h4 {
-    color: var(--text-secondary) !important;
-  }
-
-  .projects-summary-card .table-header,
-  .critical-tasks-card .table-header {
-    background: var(--bg-surface) !important;
-    color: var(--text-primary) !important;
-  }
-
-  .projects-summary-card .table-row,
-  .critical-tasks-card .table-row {
-    background: var(--bg-card) !important;
-    border-bottom-color: var(--border-subtle) !important;
-  }
-
-  .projects-summary-card .table-row:hover,
-  .critical-tasks-card .table-row:hover,
-  .team-card-item:hover {
-    background: var(--bg-surface-2) !important;
-  }
-
-  .critical-projects-section {
-    background: var(--red-soft) !important;
-    border-color: var(--red-border) !important;
-  }
-
-  .critical-project-card,
-  .team-card-item {
-    background: var(--bg-card) !important;
-    border-color: var(--border) !important;
-  }
-
-  .critical-project-card .actual,
-  .critical-project-card .expected,
-  .team-card-item .stat,
-  .team-card-item .task-chip {
-    background: var(--bg-surface-2) !important;
-    border-color: var(--border) !important;
-    color: var(--text-primary) !important;
-  }
-}
-
 h1, h2, h3, h4, h5, h6,
 .page-title, .section-title, .mat-mdc-card-title {
   font-family: var(--font-body);
@@ -192,29 +83,7 @@ h1, h2, h3, h4, h5, h6,
   text-transform: uppercase;
   transition: background var(--transition);
   /* Colores de estado clásicos */
-  &.TODO        { background: var(--blue-soft);    color: var(--blue-text);   border: 1px solid var(--blue-border); } /* Pendiente ahora es azul */
-  &.IN_PROGRESS { background: var(--orange-soft);  color: var(--orange-text); border: 1px solid var(--orange-border); } /* En progreso ahora es naranja */
-  &.IN_REVIEW   { background: var(--purple-soft);  color: var(--purple-text); border: 1px solid var(--purple-border); }
-  &.DONE        { background: var(--green-soft);   color: var(--green-text);  border: 1px solid var(--green-border); }
-  &.BLOCKED     { background: var(--red-soft);     color: var(--red-text);    border: 1px solid var(--red-border); }
-}
-
-// ── Priority chips ────────────────────────────────────────────────────────────
-.priority-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-
-  &.LOW      { background: var(--green-soft);  color: var(--green-text); }
-  &.MEDIUM   { background: var(--blue-soft);   color: var(--blue-text);  }
-  &.HIGH     { background: var(--amber-soft);  color: var(--amber-text); }
-  &.CRITICAL { background: var(--red-soft);    color: var(--red-text);   }
+  &.IN_PROGRESS { background: var(--orange-soft);  color: var(--orange-text); border: 1px solid var(--orange-border); }
 }
 
 // ── Color dot ────────────────────────────────────────────────────────────────

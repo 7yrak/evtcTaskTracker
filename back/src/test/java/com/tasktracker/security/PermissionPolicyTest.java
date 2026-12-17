@@ -40,7 +40,7 @@ class PermissionPolicyTest extends AuthTestSupport {
                 }
             }
         }
-        assertTrue(checked > 80, "se esperaban más de 80 endpoints y hubo " + checked);
+        assertTrue(checked > 60, "se esperaban más de 60 endpoints y hubo " + checked);
         assertTrue(unmapped.isEmpty(), "Endpoints sin permiso en PermissionPolicy: " + unmapped);
     }
 
@@ -50,6 +50,6 @@ class PermissionPolicyTest extends AuthTestSupport {
             p.viewOfModule().ifPresent(v -> assertNotNull(v));
         }
         assertFalse(Permission.catalog().isEmpty());
-        assertTrue(Permission.parse(List.of("TASKS_VIEW", "NO_EXISTE")).equals(java.util.Set.of(Permission.TASKS_VIEW)));
+        assertTrue(Permission.parse(List.of("REMINDERS_VIEW", "NO_EXISTE")).equals(java.util.Set.of(Permission.REMINDERS_VIEW)));
     }
 }

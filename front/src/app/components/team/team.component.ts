@@ -116,7 +116,7 @@ export class TeamComponent {
     return this.sortedMembers().slice(start, start + this.pageSize());
   });
 
-  displayedColumns = ['member', 'role', 'projects', 'tasks', 'actions'];
+  displayedColumns = ['member', 'role', 'projects', 'actions'];
 
   openImport() {
     this.dialog.open(TeamImportDialogComponent, { width: '900px', maxWidth: '96vw', data: { roster: false } })
@@ -190,13 +190,11 @@ export class TeamComponent {
   }
 
   private openOffboard(member: Member, usage: MemberUsage, fromDelete: boolean) {
-    const others = this.members().filter(m => m.active && m.id !== member.id)
-      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
     this.dialog.open(MemberOffboardDialogComponent, {
-      width: '520px', maxWidth: '96vw', data: { member, usage, others, fromDelete }
+      width: '520px', maxWidth: '96vw', data: { member, usage, fromDelete }
     }).afterClosed().subscribe(choice => {
       if (!choice) return;
-      this.memberService.deactivate(member.id, choice.reassignTo, choice.endAssignments).subscribe({
+      this.memberService.deactivate(member.id, choice.endAssignments).subscribe({
         next: () => this.done(`${member.name} quedó de baja`),
         error: e => this.fail(e)
       });
@@ -239,8 +237,6 @@ export class TeamComponent {
         return member.role ?? '';
       case 'projects':
         return member.projectNames?.length ?? 0;
-      case 'tasks':
-        return member.taskCount ?? 0;
       default:
         return member.name ?? '';
     }

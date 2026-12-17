@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { PRIORITY_LABELS, STATUS_LABELS } from '../models/task.model';
-import { PROJECT_STATUSES, PROJECT_STATUS_COLORS, PROJECT_STATUS_LABELS, TASK_PRIORITIES, TASK_STATUSES } from '../shared/task-ui-utils';
+import { PROJECT_STATUSES, PROJECT_STATUS_COLORS, PROJECT_STATUS_LABELS } from '../shared/project-ui-utils';
 
 export interface CatalogOption { catalog: string; code: string; label: string; color: string; letter: string; sortOrder: number; active: boolean; builtin?: boolean }
 
@@ -39,8 +38,7 @@ export class CatalogService {
   // Se actualizan los mismos objetos que ya usan las pantallas, así el cambio llega a todas.
   private apply(options: CatalogOption[]) {
     const lists: [string, Record<string, string> | null, string[]][] = [
-      ['PROJECT_STATUS', PROJECT_STATUS_LABELS, PROJECT_STATUSES], ['TASK_STATUS', STATUS_LABELS, TASK_STATUSES],
-      ['PRIORITY', PRIORITY_LABELS, TASK_PRIORITIES],
+      ['PROJECT_STATUS', PROJECT_STATUS_LABELS, PROJECT_STATUSES],
       ['REMINDER_STATUS', REMINDER_STATUS_LABELS, REMINDER_STATUSES],
       ['ROLE', null, ROLES],
     ];

@@ -328,7 +328,7 @@ En el menú **Usuarios** (visible solo para OWNER y ADMIN) cree las cuentas (**N
 | --- | --- |
 | `OWNER` | Todo, incluida la gestión de usuarios de cualquier rol. Siempre debe existir al menos un OWNER activo |
 | `ADMIN` | Todo salvo gestionar OWNER y ADMIN: administra usuarios `MEMBER` y `VIEWER`, equipo, apariencia y operaciones masivas |
-| `MEMBER` | Trabajo diario: crear/editar/borrar tareas y proyectos individualmente. No puede administrar equipo, usuarios, tema ni operaciones masivas (recibe `403`) |
+| `MEMBER` | Trabajo diario: capacidad, proyectos, horas extras y recordatorios. No puede administrar equipo, usuarios, tema ni operaciones masivas (recibe `403`) |
 | `VIEWER` | Solo lectura |
 
 Se verificó con un usuario `MEMBER`: puede iniciar sesión y cambiar su clave, y la API le responde `403` en operaciones de administración.

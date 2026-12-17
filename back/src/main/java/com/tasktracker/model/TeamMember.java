@@ -7,9 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -49,13 +47,6 @@ public class TeamMember {
     @EqualsAndHashCode.Exclude
     @Builder.Default
     private Set<Project> projects = new HashSet<>();
-
-    @ManyToMany(mappedBy = "assignees", fetch = FetchType.LAZY)
-    @JsonIgnore
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    @Builder.Default
-    private List<Task> assignedTasks = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {

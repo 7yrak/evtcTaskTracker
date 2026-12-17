@@ -11,13 +11,12 @@ alguien surte efecto de inmediato, sin esperar a que cierre sesión.
 |---|---|
 | OWNER | Todo, incluido gestionar usuarios de cualquier rol. |
 | ADMIN | Todo en los datos; gestiona usuarios MEMBER y VIEWER. |
-| MEMBER | Trabajo diario: crear, editar y borrar tareas una a una, editar varias a la vez, proyectos, horas extras y recordatorios. |
+| MEMBER | Trabajo diario: capacidad, proyectos, horas extras y recordatorios. |
 | VIEWER | Solo lectura. |
 
 Solo OWNER y ADMIN (`RoleGuardFilter.adminOnly`):
 
-- Borrado masivo (`POST /api/tasks/bulk-delete`) y borrar todas las tareas (`DELETE /api/tasks`).
-- Aplicar una carga masiva (`POST /api/tasks/import/apply`, `POST /api/overtime/import/excel`). La vista previa queda abierta.
+- Aplicar una carga masiva (`POST /api/overtime/import/excel`). La vista previa queda abierta.
 - Borrar un proyecto (`DELETE /api/projects/{id}`).
 - Cualquier cambio en Equipo (`/api/members`), incluida la carga masiva desde Excel.
 - Cambiar o restaurar los colores de la interfaz (`PUT`/`DELETE /api/theme`; leer es libre).
@@ -40,4 +39,4 @@ y **no** cierra la sesión (`endsSession` en `front/src/app/core/auth.ts`). Un 4
 Con la tabla vacía se crea el OWNER desde `TASKTRACKER_USER` y `TASKTRACKER_PASSWORD_HASH` (hash BCrypt). Con usuarios ya
 creados esas variables se ignoran. Después se administra todo desde «Usuarios».
 
-`Usuarios` (login) y `Equipo` (`/api/members`, quien recibe tareas) son listas independientes.
+`Usuarios` (login) y `Equipo` (`/api/members`, quien aparece en Capacidad) son listas independientes.

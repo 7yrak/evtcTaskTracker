@@ -1,4 +1,4 @@
-import { openProjects } from '../../shared/task-ui-utils';
+import { openProjects } from '../../shared/project-ui-utils';
 import { ActivatedRoute } from '@angular/router';
 import { ReportPdf } from '../../shared/report-pdf';
 import { Component, inject, ChangeDetectorRef, OnInit } from '@angular/core';

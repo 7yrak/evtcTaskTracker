@@ -64,29 +64,21 @@
     <h3>Vista previa ({{ dark() ? 'modo oscuro' : 'modo claro' }})</h3>
     <div class="mock-header">
       <strong>TaskTracker</strong>
-      <span class="mock-link">Dashboard</span>
-      <span class="mock-link active">Tareas</span>
-      <span class="mock-link">Capacidad</span>
+      <span class="mock-link active">Capacidad</span>
+      <span class="mock-link">Proyectos</span>
+      <span class="mock-link">Equipo</span>
     </div>
     <div class="mock-body">
       <p class="mock-title">Botones y enlaces</p>
       <button type="button" class="mock-button" tabindex="-1">Guardar</button>
       <a class="mock-anchor" tabindex="-1">Ver detalle</a>
 
-      <p class="mock-title">Estados de tarea</p>
+      <p class="mock-title">Estados</p>
       <div class="chips">
-        <span class="status-chip TODO">Pendiente</span>
-        <span class="status-chip IN_PROGRESS">En progreso</span>
-        <span class="status-chip IN_REVIEW">En revisión</span>
-        <span class="status-chip DONE">Completada</span>
-        <span class="status-chip BLOCKED">Bloqueada</span>
-      </div>
-      <p class="mock-title">Prioridades</p>
-      <div class="chips">
-        <span class="priority-chip LOW">Baja</span>
-        <span class="priority-chip MEDIUM">Media</span>
-        <span class="priority-chip HIGH">Alta</span>
-        <span class="priority-chip CRITICAL">Crítica</span>
+        <span class="chip info">Planificación</span>
+        <span class="chip warn">En ejecución</span>
+        <span class="chip ok">Finalizado</span>
+        <span class="chip bad">Detenido</span>
       </div>
       <p class="mock-title">Leyenda de Disponibilidad</p>
       <div class="legend-mock">

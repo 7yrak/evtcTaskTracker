@@ -47,8 +47,8 @@ export class MemberService {
     return this.http.get<MemberUsage>(`${this.base}/${id}/usage`);
   }
 
-  deactivate(id: number, reassignTo: number | null, endAssignments: boolean): Observable<Member> {
-    return this.http.post<Member>(`${this.base}/${id}/deactivate`, { reassignTo, endAssignments });
+  deactivate(id: number, endAssignments: boolean): Observable<Member> {
+    return this.http.post<Member>(`${this.base}/${id}/deactivate`, { endAssignments });
   }
 
   reactivate(id: number): Observable<Member> {

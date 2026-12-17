@@ -10,14 +10,6 @@ public final class OpenCodeColumns {
         public String convertToDatabaseColumn(ProjectStatus value){return value==null?null:value.name();}
         public ProjectStatus convertToEntityAttribute(String code){return ProjectStatus.stored(code);}
     }
-    @Converter(autoApply=true) public static class TaskStatusColumn implements AttributeConverter<TaskStatus,String> {
-        public String convertToDatabaseColumn(TaskStatus value){return value==null?null:value.name();}
-        public TaskStatus convertToEntityAttribute(String code){return TaskStatus.stored(code);}
-    }
-    @Converter(autoApply=true) public static class TaskPriorityColumn implements AttributeConverter<TaskPriority,String> {
-        public String convertToDatabaseColumn(TaskPriority value){return value==null?null:value.name();}
-        public TaskPriority convertToEntityAttribute(String code){return TaskPriority.stored(code);}
-    }
     @Converter(autoApply=true) public static class ReminderStatusColumn implements AttributeConverter<ReminderStatus,String> {
         public String convertToDatabaseColumn(ReminderStatus value){return value==null?null:value.name();}
         public ReminderStatus convertToEntityAttribute(String code){return ReminderStatus.stored(code);}

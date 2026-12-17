@@ -1,4 +1,4 @@
-import { PROJECT_STATUSES, PROJECT_STATUS_LABELS } from '../../../shared/task-ui-utils';
+import { PROJECT_STATUSES, PROJECT_STATUS_LABELS } from '../../../shared/project-ui-utils';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';

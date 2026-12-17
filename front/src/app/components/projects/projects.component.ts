@@ -9,7 +9,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
@@ -19,7 +18,7 @@ import { ProjectService } from '../../services/project.service';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { ProjectDialogComponent } from '../shared/project-dialog/project-dialog.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
-import { PROJECT_STATUSES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '../../shared/task-ui-utils';
+import { PROJECT_STATUSES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '../../shared/project-ui-utils';
 import { Auth } from '../../core/auth';
 
 @Component({
@@ -27,7 +26,7 @@ import { Auth } from '../../core/auth';
   imports: [
     CommonModule, FormsModule, RouterLink,
     MatCardModule, MatButtonModule, MatIconModule,
-    MatDialogModule, MatProgressBarModule, MatMenuModule,
+    MatDialogModule, MatMenuModule,
     MatSnackBarModule, MatTooltipModule,
     MatSelectModule, MatFormFieldModule
   ],
@@ -131,7 +130,7 @@ export class ProjectsComponent {
 
   confirmDelete(project: Project) {
     this.dialog.open(ConfirmDialogComponent, {
-      data: { message: `¿Eliminar el proyecto "${project.name}"? Se perderán todas sus tareas.` }
+      data: { message: `¿Eliminar el proyecto "${project.name}"?` }
     }).afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.projectService.delete(project.id).subscribe({
@@ -140,10 +139,6 @@ export class ProjectsComponent {
         });
       }
     });
-  }
-
-  getProgress(project: Project): number {
-    return project.progressActual ?? 0;
   }
 
   private flashProject(projectId: number) {

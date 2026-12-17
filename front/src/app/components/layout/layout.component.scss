@@ -172,14 +172,12 @@
   overflow: auto;
   background: var(--bg-app);
 
-  &.tasks-route,
   &.overtime-route {
     overflow: hidden;
   }
 }
 
 @media (max-width: 900px) {
-  .content-area.tasks-route { overflow:auto; }
   .app-topbar {
     flex-wrap: wrap;
     gap: 6px 10px;

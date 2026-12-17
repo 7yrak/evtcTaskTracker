@@ -50,7 +50,7 @@ class ProfileAdminTest extends AuthTestSupport {
         users.findAll().stream().filter(u -> !List.of("owner", "admin", "member", "viewer").contains(u.getUsername())).forEach(users::delete);
         profileRepo.findAll().stream().filter(p -> !p.isSystem()).forEach(profileRepo::delete);
         gestorId = profiles.create("owner", "Gestor", "Administra perfiles y usuarios",
-            Set.of("TASKS_VIEW", "PROFILES_VIEW", "PROFILES_CREATE", "PROFILES_EDIT", "PROFILES_DELETE",
+            Set.of("REMINDERS_VIEW", "PROFILES_VIEW", "PROFILES_CREATE", "PROFILES_EDIT", "PROFILES_DELETE",
                 "USERS_VIEW", "USERS_CREATE", "USERS_EDIT")).id();
         userAdmin.create("owner", "gestor", "Gestor", profileRepo.findByCode("MEMBER").orElseThrow().getId(), "clave-larga-123");
         AppUser g = users.findByUsername("gestor").orElseThrow();
@@ -81,36 +81,36 @@ class ProfileAdminTest extends AuthTestSupport {
 
     @Test
     void validatesNamesPermissionsAndDependencies() {
-        assertEquals(409, codeOf(() -> profiles.create("owner", " gestor ", null, Set.of("TASKS_VIEW"))));
+        assertEquals(409, codeOf(() -> profiles.create("owner", " gestor ", null, Set.of("REMINDERS_VIEW"))));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-            () -> profiles.create("owner", "X", null, Set.of("TASKS_VIEW")));
+            () -> profiles.create("owner", "X", null, Set.of("REMINDERS_VIEW")));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
             () -> profiles.create("owner", "Raro", null, Set.of("NO_EXISTE")));
         var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-            () -> profiles.create("owner", "Sin ver", null, Set.of("TASKS_EDIT")));
+            () -> profiles.create("owner", "Sin ver", null, Set.of("REMINDERS_EDIT")));
         assertTrue(e.getMessage().contains("requiere"));
     }
 
     @Test
     void nobodyGrantsAPermissionTheyLack() {
-        assertEquals(403, codeOf(() -> profiles.create("gestor", "Con edición", null, Set.of("TASKS_VIEW", "TASKS_EDIT"))));
-        var ok = profiles.create("gestor", "Solo ver tareas", null, Set.of("TASKS_VIEW"));
-        assertEquals(List.of("TASKS_VIEW"), ok.permissions());
+        assertEquals(403, codeOf(() -> profiles.create("gestor", "Con edición", null, Set.of("REMINDERS_VIEW", "REMINDERS_EDIT"))));
+        var ok = profiles.create("gestor", "Solo ver recordatorios", null, Set.of("REMINDERS_VIEW"));
+        assertEquals(List.of("REMINDERS_VIEW"), ok.permissions());
     }
 
     @Test
     void aProfileCannotEditSuperiorEqualOrItsOwnProfile() {
-        Set<String> viewTasks = Set.of("TASKS_VIEW");
-        assertEquals(409, codeOf(() -> profiles.update("owner", id("OWNER"), "x", null, Set.of("TASKS_VIEW"))));
-        assertEquals(403, codeOf(() -> profiles.update("gestor", id("ADMIN"), "x", null, viewTasks)));
-        assertEquals(403, codeOf(() -> profiles.update("gestor", id("MEMBER"), "x", null, viewTasks)));
-        assertEquals(403, codeOf(() -> profiles.update("gestor", gestorId, "Gestor", null, viewTasks)));
+        Set<String> viewReminders = Set.of("REMINDERS_VIEW");
+        assertEquals(409, codeOf(() -> profiles.update("owner", id("OWNER"), "x", null, Set.of("REMINDERS_VIEW"))));
+        assertEquals(403, codeOf(() -> profiles.update("gestor", id("ADMIN"), "x", null, viewReminders)));
+        assertEquals(403, codeOf(() -> profiles.update("gestor", id("MEMBER"), "x", null, viewReminders)));
+        assertEquals(403, codeOf(() -> profiles.update("gestor", gestorId, "Gestor", null, viewReminders)));
         assertEquals(403, codeOf(() -> profiles.delete("gestor", gestorId)));
         // El administrador de fábrica tampoco edita el perfil Administrador (igual a sí mismo) ni Propietario.
-        assertEquals(403, codeOf(() -> profiles.update("admin", id("ADMIN"), "x", null, viewTasks)));
-        assertEquals(403, codeOf(() -> profiles.update("admin", id("OWNER"), "x", null, viewTasks)));
+        assertEquals(403, codeOf(() -> profiles.update("admin", id("ADMIN"), "x", null, viewReminders)));
+        assertEquals(403, codeOf(() -> profiles.update("admin", id("OWNER"), "x", null, viewReminders)));
         // Sí edita uno de menor alcance.
-        var edited = profiles.update("admin", id("VIEWER"), "ignorado", null, Set.of("TASKS_VIEW", "PROJECTS_VIEW"));
+        var edited = profiles.update("admin", id("VIEWER"), "ignorado", null, Set.of("REMINDERS_VIEW", "PROJECTS_VIEW"));
         assertEquals("Solo lectura", edited.name());
         assertEquals(2, edited.permissions().size());
         profiles.update("owner", id("VIEWER"), "x", null, ProfileDefaults.of("VIEWER").stream().map(Permission::name).collect(java.util.stream.Collectors.toSet()));
@@ -118,20 +118,20 @@ class ProfileAdminTest extends AuthTestSupport {
 
     @Test
     void usersCanOnlyReceiveStrictlyLowerProfiles() {
-        Long viewTasks = profiles.create("gestor", "Mirón", null, Set.of("TASKS_VIEW")).id();
+        Long viewReminders = profiles.create("gestor", "Mirón", null, Set.of("REMINDERS_VIEW")).id();
         assertEquals(403, codeOf(() -> userAdmin.create("gestor", "uno", "Uno", gestorId, "clave-larga-123")));
         assertEquals(403, codeOf(() -> userAdmin.create("gestor", "dos", "Dos", id("MEMBER"), "clave-larga-123")));
         assertEquals(403, codeOf(() -> userAdmin.create("admin", "tres", "Tres", id("ADMIN"), "clave-larga-123")));
         assertEquals(403, codeOf(() -> userAdmin.create("admin", "cuatro", "Cuatro", id("OWNER"), "clave-larga-123")));
-        var created = userAdmin.create("gestor", "miron", "Mirón", viewTasks, "clave-larga-123");
+        var created = userAdmin.create("gestor", "miron", "Mirón", viewReminders, "clave-larga-123");
         assertEquals("Mirón", created.profile().name());
-        assertEquals(403, codeOf(() -> userAdmin.update("gestor", users.findByUsername("member").orElseThrow().getId(), "M", viewTasks, true)));
+        assertEquals(403, codeOf(() -> userAdmin.update("gestor", users.findByUsername("member").orElseThrow().getId(), "M", viewReminders, true)));
         assertEquals(403, codeOf(() -> userAdmin.resetPassword("gestor", users.findByUsername("admin").orElseThrow().getId(), "clave-larga-456")));
     }
 
     @Test
     void deletingProfilesRespectsSystemAndAssignment() {
-        Long mid = profiles.create("owner", "Temporal", null, Set.of("TASKS_VIEW")).id();
+        Long mid = profiles.create("owner", "Temporal", null, Set.of("REMINDERS_VIEW")).id();
         userAdmin.create("owner", "temp", "Temp", mid, "clave-larga-123");
         assertEquals(409, codeOf(() -> profiles.delete("owner", mid)));
         assertEquals(409, codeOf(() -> profiles.delete("owner", id("MEMBER"))));
@@ -152,12 +152,12 @@ class ProfileAdminTest extends AuthTestSupport {
         mvc.perform(post("/api/projects").with(as("oper")).with(csrf()).contentType("application/json").content(body))
             .andExpect(status().isForbidden()).andExpect(header().string("X-TaskTracker-Denied", "role"));
         mvc.perform(get("/api/projects").with(as("oper"))).andExpect(status().isOk());
-        mvc.perform(get("/api/tasks").with(as("oper"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/reminders").with(as("oper"))).andExpect(status().isForbidden());
     }
 
     @Test
     void profileEndpointsEnforcePermissionsNotJustHiddenButtons() throws Exception {
-        String body = "{\"name\":\"Hack\",\"permissions\":[\"TASKS_VIEW\"]}";
+        String body = "{\"name\":\"Hack\",\"permissions\":[\"REMINDERS_VIEW\"]}";
         for (String who : List.of("member", "viewer")) {
             mvc.perform(get("/api/profiles").with(as(who))).andExpect(status().isForbidden());
             mvc.perform(post("/api/profiles").with(as(who)).with(csrf()).contentType("application/json").content(body))
@@ -171,7 +171,7 @@ class ProfileAdminTest extends AuthTestSupport {
         mvc.perform(put("/api/profiles/" + id("ADMIN")).with(as("gestor")).with(csrf()).contentType("application/json").content(body))
             .andExpect(status().isForbidden());
         mvc.perform(post("/api/profiles").with(as("gestor")).with(csrf()).contentType("application/json")
-                .content("{\"name\":\"Escalada\",\"permissions\":[\"TASKS_VIEW\",\"TASKS_DELETE\"]}"))
+                .content("{\"name\":\"Escalada\",\"permissions\":[\"REMINDERS_VIEW\",\"REMINDERS_DELETE\"]}"))
             .andExpect(status().isForbidden());
         mvc.perform(post("/api/users").with(as("gestor")).with(csrf()).contentType("application/json")
                 .content("{\"username\":\"intruso\",\"displayName\":\"I\",\"profileId\":" + id("OWNER") + ",\"password\":\"clave-larga-123\"}"))
@@ -181,10 +181,10 @@ class ProfileAdminTest extends AuthTestSupport {
             .andExpect(jsonPath("$[?(@.code=='OWNER')].assignable").value(false))
             .andExpect(jsonPath("$[?(@.name=='Gestor')].editable").value(false));
         mvc.perform(get("/api/profiles/catalog").with(as("owner"))).andExpect(status().isOk())
-            .andExpect(jsonPath("$.modules[0].module").value("TASKS"));
+            .andExpect(jsonPath("$.modules[0].module").value("PROJECTS"));
         // Creación válida por API.
         mvc.perform(post("/api/profiles").with(as("gestor")).with(csrf()).contentType("application/json")
-                .content("{\"name\":\"Lector de tareas\",\"permissions\":[\"TASKS_VIEW\"]}"))
+                .content("{\"name\":\"Lector de recordatorios\",\"permissions\":[\"REMINDERS_VIEW\"]}"))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.system").value(false));
     }
 
@@ -202,7 +202,7 @@ class ProfileAdminTest extends AuthTestSupport {
     void sessionExposesProfileAndPermissions() throws Exception {
         mvc.perform(get("/auth/session").with(as("viewer"))).andExpect(status().isOk())
             .andExpect(jsonPath("$.profile.code").value("VIEWER")).andExpect(jsonPath("$.role").value("VIEWER"))
-            .andExpect(jsonPath("$.permissions[?(@=='TASKS_VIEW')]").exists())
-            .andExpect(jsonPath("$.permissions[?(@=='TASKS_EDIT')]").doesNotExist());
+            .andExpect(jsonPath("$.permissions[?(@=='REMINDERS_VIEW')]").exists())
+            .andExpect(jsonPath("$.permissions[?(@=='REMINDERS_EDIT')]").doesNotExist());
     }
 }

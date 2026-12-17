@@ -36,23 +36,21 @@ final class ProfileDefaults {
         return switch (code) {
             case AppProfile.OWNER -> "Acceso total. Siempre conserva todos los permisos y es el único que gestiona propietarios.";
             case AppProfile.ADMIN -> "Todo en los datos y gestión de usuarios y perfiles de menor alcance que el suyo.";
-            case AppProfile.MEMBER -> "Trabajo diario: tareas, proyectos, horas extras, recordatorios, incidentes y capacidad.";
+            case AppProfile.MEMBER -> "Trabajo diario: proyectos, horas extras, recordatorios y capacidad.";
             default -> "Consulta toda la información operativa sin modificarla.";
         };
     }
 
     private static Set<Permission> member() {
         Set<Permission> p = EnumSet.of(
-            TASKS_VIEW, TASKS_CREATE, TASKS_EDIT, TASKS_DELETE,
             PROJECTS_VIEW, PROJECTS_CREATE, PROJECTS_EDIT,
             OVERTIME_VIEW, OVERTIME_CREATE, OVERTIME_EDIT, OVERTIME_DELETE,
             REMINDERS_VIEW, REMINDERS_CREATE, REMINDERS_EDIT, REMINDERS_DELETE,
-            INCIDENTS_VIEW, INCIDENTS_EDIT, INCIDENTS_DELETE, INCIDENTS_BULK, INCIDENTS_IMPORT,
             CAPACITY_VIEW, CAPACITY_EDIT, TEAM_VIEW, CATALOGS_EDIT);
         return p;
     }
 
     private static Set<Permission> viewer() {
-        return EnumSet.of(TASKS_VIEW, PROJECTS_VIEW, OVERTIME_VIEW, REMINDERS_VIEW, INCIDENTS_VIEW, CAPACITY_VIEW, TEAM_VIEW);
+        return EnumSet.of(PROJECTS_VIEW, OVERTIME_VIEW, REMINDERS_VIEW, CAPACITY_VIEW, TEAM_VIEW);
     }
 }

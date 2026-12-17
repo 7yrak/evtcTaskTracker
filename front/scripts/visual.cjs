@@ -13,7 +13,6 @@ const people = [
     role: 'Analista',
     createdAt: today,
     projectNames: ['Portal'],
-    taskCount: 1,
     active: true,
     minutes: [480, 480, 480, 480, 480, 0, 0],
     region: 'CL',
@@ -26,41 +25,17 @@ const projects = [
     status: 'IN_PROGRESS',
     color: '#215b7a',
     createdAt: today,
-    totalTasks: 1,
-    doneTasks: 0,
-    inProgressTasks: 1,
     memberCount: 1,
     closed: false,
     effortMinutes: 4800,
     startsOn: today,
   },
 ];
-const tasks = [
-  {
-    id: 1,
-    title: 'Revisar informe',
-    status: 'IN_PROGRESS',
-    priority: 'HIGH',
-    projectId: 1,
-    projectName: 'Portal',
-    projectColor: '#215b7a',
-    assigneeIds: [1],
-    assigneeNames: ['Ana Reyes'],
-    startDate: today,
-    dueDate: '2026-12-18',
-    createdAt: today,
-    updatedAt: today,
-    progressActual: 40,
-    hasChildren: false,
-  },
-];
 // Catálogo de permisos como lo entrega el servidor: módulo -> acciones.
 const modules = [
-  ['TASKS', 'Tareas', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'BULK', 'IMPORT']],
   ['PROJECTS', 'Proyectos', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
   ['OVERTIME', 'Horas extras', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'IMPORT']],
   ['REMINDERS', 'Recordatorios', ['VIEW', 'CREATE', 'EDIT', 'DELETE']],
-  ['INCIDENTS', 'Incidentes productivos', ['VIEW', 'EDIT', 'DELETE', 'BULK', 'IMPORT']],
   ['CAPACITY', 'Capacidad', ['VIEW', 'EDIT']],
   ['TEAM', 'Equipo', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'IMPORT']],
   ['CATALOGS', 'Mantenedores', ['EDIT']],
@@ -87,9 +62,9 @@ const profile = (id, code, name, system, permissions, userCount, editable) => ({
 const profiles = [
   profile(1, 'OWNER', 'Propietario', true, allPermissions, 1, false),
   profile(2, 'ADMIN', 'Administrador', true, allPermissions, 1, false),
-  profile(3, 'MEMBER', 'Miembro', true, viewerPermissions.concat(['TASKS_CREATE', 'TASKS_EDIT', 'PROJECTS_CREATE']), 2, true),
+  profile(3, 'MEMBER', 'Miembro', true, viewerPermissions.concat(['PROJECTS_CREATE', 'PROJECTS_EDIT']), 2, true),
   profile(4, 'VIEWER', 'Solo lectura', true, viewerPermissions, 1, true),
-  profile(5, 'C_SOPORTE', 'Soporte', false, ['TASKS_VIEW', 'INCIDENTS_VIEW', 'INCIDENTS_EDIT'], 0, true),
+  profile(5, 'C_SOPORTE', 'Soporte', false, ['PROJECTS_VIEW', 'CAPACITY_VIEW', 'CAPACITY_EDIT'], 0, true),
 ];
 // Colores personalizados que se prueban en las rutas «-custom»: deben seguir cumpliendo contraste.
 const customTheme = { accent: '#0A5F3C', header: '#17344A', red: '#B00020', blue: '#1D4ED8', holiday: '#7C3AED', overload: '#FFB4B4' };
@@ -108,32 +83,8 @@ function fixture(u, custom, viewer = false) {
       { id: 2, username: 'ana', displayName: 'Ana Reyes', profile: { id: 3, code: 'MEMBER', name: 'Miembro' }, enabled: true, createdAt: today, lastLoginAt: null, manageable: true },
     ];
   else if (a.endsWith('/detail'))
-    json = { project: projects[0], tasks, members: people, overtime: [] };
-  else if (a.endsWith('/tasks')) json = tasks;
+    json = { project: projects[0], members: people, overtime: [] };
   else if (a.endsWith('/theme')) json = custom ? customTheme : {};
-  else if (a.endsWith('/stats'))
-    json = {
-      totalTasks: 1,
-      todoTasks: 0,
-      inProgressTasks: 1,
-      inReviewTasks: 0,
-      doneTasks: 0,
-      blockedTasks: 0,
-      totalProjects: 1,
-      totalMembers: 1,
-      overdueTasks: 0,
-      staleTasks7Days: 0,
-      staleTasks14Days: 0,
-      staleTasks30Days: 0,
-      blockedAverageAgeDays: 0,
-      blockedMaxAgeDays: 0,
-      tasksByProject: [{ projectName: 'Portal', color: '#215b7a', count: 1, doneCount: 0 }],
-      tasksByPriority: { HIGH: 1 },
-      cycleTimeByStatus: [],
-      memberLoad: [],
-      slaByProject: [],
-      slaByMember: [],
-    };
   else if (a.endsWith('/catalogs'))
     json = [
       {
@@ -202,19 +153,6 @@ function fixture(u, custom, viewer = false) {
       calendarDocumented: true,
     };
   else if (a.endsWith('/default-week')) json = people[0].minutes;
-  else if (a.endsWith('/production-incidents'))
-    json = [1, 2, 3].map((priority, i) => ({
-      row: {
-        number: 'INC-00' + priority,
-        summary: ['Acceso al portal', 'Carga de informes', 'Actualización de datos'][i],
-        priority,
-        status: 'Open',
-        openedAt: '2026-12-10T12:00:00',
-        targetAt: i === 0 ? '2026-12-11T10:00:00' : '2027-01-12T10:00:00',
-        assignee: 'Ana Reyes',
-      },
-      assigneeId: 1,
-    }));
   else if (a.endsWith('/members')) json = people;
   else if (a.endsWith('/projects')) json = projects;
   else if (a.endsWith('/reminders')) json = [];
@@ -283,10 +221,7 @@ async function check(browser, route, width, theme, custom = false, viewer = fals
     const required = {
       projects: 'projects',
       'projects/1': 'detail',
-      tasks: 'tasks',
       team: 'members',
-      dashboard: 'stats',
-      incidentes: 'production-incidents',
       capacity: 'board',
       settings: 'catalogs',
       perfiles: 'profiles',
@@ -304,8 +239,8 @@ async function check(browser, route, width, theme, custom = false, viewer = fals
     }
     if (route === 'perfiles') {
       await page.getByRole('button', { name: /Soporte/ }).click();
-      await page.getByRole('checkbox', { name: 'Editar · Tareas' }).check();
-      if (!(await page.getByRole('checkbox', { name: 'Ver · Tareas' }).isChecked())) errors.push('Editar no marcó Ver');
+      await page.getByRole('checkbox', { name: 'Editar · Proyectos' }).check();
+      if (!(await page.getByRole('checkbox', { name: 'Ver · Proyectos' }).isChecked())) errors.push('Editar no marcó Ver');
     }
     if (custom && route === 'settings') {
       await page.getByRole('button', { name: 'Colores y marca' }).click();
@@ -338,10 +273,7 @@ async function check(browser, route, width, theme, custom = false, viewer = fals
         for (const route of [
           'projects',
           'projects/1',
-          'tasks',
           'team',
-          'dashboard',
-          'incidentes',
           'capacity',
           'settings',
           'perfiles',
@@ -350,7 +282,7 @@ async function check(browser, route, width, theme, custom = false, viewer = fals
           await check(browser, route, width, theme);
     for (const width of [390, 1440])
       for (const theme of ['light', 'dark'])
-        for (const route of ['tasks', 'dashboard', 'capacity', 'settings'])
+        for (const route of ['capacity', 'settings'])
           await check(browser, route, width, theme, true);
     for (const theme of ['light', 'dark']) await check(browser, 'projects', 1440, theme, false, true);
   } finally {

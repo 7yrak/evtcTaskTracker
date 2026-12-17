@@ -9,10 +9,5 @@ public record ProjectDTO(
     String color,
     String status,
     LocalDateTime createdAt,
-    long totalTasks,
-    long doneTasks,
-    long inProgressTasks,
-    long memberCount,
-    Integer progressActual,
-    Integer progressExpected
+    long memberCount
 ) {}

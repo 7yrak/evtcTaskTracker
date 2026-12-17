@@ -15,12 +15,7 @@ export interface Project {
   color: string;
   status: ProjectStatus;
   createdAt: string;
-  totalTasks: number;
-  doneTasks: number;
-  inProgressTasks: number;
   memberCount: number;
-  progressActual?: number;
-  progressExpected?: number;
 }
 
 export interface ProjectRequest {
@@ -32,7 +27,6 @@ export interface ProjectRequest {
 
 export interface ProjectDetail {
   project: Project;
-  tasks: import('./task.model').Task[];
   members: import('./member.model').Member[];
   overtime: { id: number; date: string; person: string; hours: number; topic: string; sentToManagement: boolean }[];
 }
