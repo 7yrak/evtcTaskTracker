@@ -88,7 +88,7 @@
         }@else{
         <tr><th>{{memberName(a.memberId)}}</th><td><span class="tag" [style.--kind]="kindColor(a.kind)" [style.--ink]="kindInk(a.kind)">{{kindCode(a.kind)}}</span> {{kindName(a.kind)}}</td><td>{{fmt(a.startsOn)}}</td><td>{{fmt(a.endsOn)}}</td><td>{{spanName(a)}}</td><td>{{backupName(a.backupMemberId)}}</td><td>@if(auth.can('CAPACITY_EDIT')){<button (click)="editAbsence(a)" [disabled]="working()">Editar</button> }<button (click)="deleteAbsence(a.id)" [disabled]="working()">Quitar</button></td></tr>
         }
-      }@empty{<tr><td colspan="6">No hay ausencias registradas.</td></tr>}
+      }@empty{<tr><td colspan="7">No hay ausencias registradas.</td></tr>}
     </tbody></table></div>
     <h2>Feriados de Chile {{now().slice(0,4)}}</h2>
     <p class="hint">Se cargan solos. Solo los excepcionales (por ejemplo, elecciones) se agregan a mano en Configuración.</p>
