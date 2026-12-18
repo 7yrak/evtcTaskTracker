@@ -5,13 +5,10 @@ export interface Member {
   role?: string;
   createdAt: string;
   projectNames: string[];
-  taskCount: number;
   active: boolean;
 }
 
 export interface MemberUsage {
-  pendingTasks: { id: number; title: string; project: string }[];
-  doneTasks: number;
   projectNames: string[];
   futureAssignments: number;
   deletable: boolean;

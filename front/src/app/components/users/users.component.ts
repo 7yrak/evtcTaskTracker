@@ -30,7 +30,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
       <header class="head">
         <div>
           <h1>Usuarios</h1>
-          <p class="hint">Personas que pueden iniciar sesión. Son independientes de «Equipo», que es quien recibe tareas.</p>
+          <p class="hint">Personas que pueden iniciar sesión. Son independientes de «Equipo», que es quien aparece en Capacidad.</p>
         </div>
         @if (canCreate()) { <button mat-flat-button type="button" (click)="startCreate()"><mat-icon>person_add</mat-icon>Nuevo usuario</button> }
       </header>

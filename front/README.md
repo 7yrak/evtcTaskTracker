@@ -33,7 +33,7 @@ encuentran en [evidencia visual](docs/identidad/README.md).
 Después de compilar con la base `/tasktracker/`, ejecuta
 `npx playwright-core install chromium --only-shell` y `npm run visual`.
 Playwright intercepta las peticiones y usa datos ficticios, sin backend ni credenciales.
-Se verifican cartera, ficha, Tareas, Equipo, Dashboard, Incidentes, Capacidad y Configuración en
+Se verifican cartera, ficha, Equipo, Capacidad, Configuración, Perfiles y Usuarios en
 1440 × 920 y 390 × 844, en claro y oscuro. El comando falla si falta la pantalla,
 el tema o sus datos, hay infracciones de axe (incluido contraste) o un control
 visible mide menos de 44 px en cualquier eje en móvil. Las 32 capturas quedan en

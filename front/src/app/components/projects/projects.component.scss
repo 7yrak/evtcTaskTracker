@@ -42,7 +42,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:hover { background: var(--bg-surface); }
 tbody tr.recently-updated { background: var(--green-soft); }
 
-.project-name, .row-actions, .progress-value {
+.project-name, .row-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -71,8 +71,6 @@ tbody tr.recently-updated { background: var(--green-soft); }
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .project-status-chip { color: var(--text-primary); background: var(--bg-surface-2); }
 .numeric { text-align: right; font-variant-numeric: tabular-nums; }
-.progress-value { min-width: 90px; }
-.progress-value mat-progress-bar { min-width: 35px; }
 .row-actions { gap: 0; }
 
 .empty-state {

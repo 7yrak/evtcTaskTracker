@@ -9,15 +9,13 @@ Pantalla: menú **Perfiles** (`/perfiles`). El perfil se elige al crear o editar
 - `app_profiles` (código estable, nombre, descripción, `is_system`) y `app_profile_permissions` (perfil, permiso).
 - `app_users.profile_id` (obligatorio) reemplaza a `app_users.role`. La columna `role` se **conserva sin uso y ahora
   opcional** para poder volver a la versión anterior; se puede borrar en una migración futura.
-- El catálogo de permisos es cerrado y vive en código (`Permission`): 41 permisos `MÓDULO_ACCIÓN`.
+- El catálogo de permisos es cerrado y vive en código (`Permission`): 30 permisos `MÓDULO_ACCIÓN`.
 
 | Módulo | Acciones |
 |---|---|
-| Tareas | ver, crear, editar, eliminar, acciones masivas, cargar Excel |
 | Proyectos | ver, crear, editar, eliminar |
 | Horas extras | ver, crear, editar, eliminar, cargar Excel |
 | Recordatorios | ver, crear, editar, eliminar |
-| Incidentes productivos | ver, editar, eliminar, acciones masivas, cargar Excel |
 | Capacidad | ver, editar |
 | Equipo | ver, crear, editar, eliminar, cargar Excel |
 | Mantenedores | editar (leer los catálogos es libre: alimentan los formularios) |
@@ -33,12 +31,12 @@ Operar sobre un módulo exige poder verlo (el servidor lo valida; la matriz lo a
 |---|---|
 | OWNER | Todos, siempre (se re-sincroniza al arrancar si el catálogo crece). No se edita ni se elimina. |
 | ADMIN | Todos, editable. |
-| MEMBER | Trabajo diario; sin acciones masivas/Excel de tareas, sin borrar proyectos, sin escribir en Equipo ni colores, sin usuarios/perfiles. |
-| VIEWER | Solo «ver» de tareas, proyectos, horas extras, recordatorios, incidentes, capacidad y equipo. |
+| MEMBER | Trabajo diario; sin cargas Excel, sin borrar proyectos, sin escribir en Equipo ni colores, sin usuarios/perfiles. |
+| VIEWER | Solo «ver» de proyectos, horas extras, recordatorios, capacidad y equipo. |
 
 La migración V10 los siembra y asigna a cada usuario el perfil de su rol: **nadie gana ni pierde acceso**, con dos matices
 deliberados: (1) VIEWER ahora puede exportar (los exports son `POST` pero solo leen) y (2) la vista previa de una carga
-Excel de tareas exige el permiso de cargar (antes MEMBER la veía pero no podía aplicarla).
+Excel exige el permiso de cargar (antes MEMBER la veía pero no podía aplicarla).
 
 ## Reglas de jerarquía
 
@@ -74,8 +72,10 @@ eliminar, cambio de perfil de un usuario, cambio de clave) salen por los loggers
 
 ## Deuda y límites conocidos
 
-- Controles finos dentro de pantallas (celdas editables del dashboard, arrastre en tablero) siguen visibles a quien solo
+- Controles finos dentro de pantallas siguen visibles a quien solo
   ve; el servidor los rechaza con 403 y mensaje. Pendiente ocultarlos uno a uno.
+- **Retiro de Tareas e Incidentes (V12)**: los permisos `TASKS_*` e `INCIDENTS_*` se eliminaron del catálogo y la migración
+  V12 los borra de los perfiles existentes; los perfiles propios que solo tenían esos permisos quedan sin accesos.
 - Forzar cambio de contraseña inicial y borrar la columna legada `role` siguen pendientes.
 
 ## Qué haría falta para portarlo a 7yrak/taskTracker (evaluación, no portado)

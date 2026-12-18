@@ -18,8 +18,8 @@ interface CsrfToken { headerName: string; token: string; }
 
 /** Ruta interna segura para volver tras el login (evita redirecciones abiertas). */
 export function safeReturnUrl(value: string | null | undefined): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.length > 512) return '/dashboard';
-  return value.startsWith('/acceso') ? '/dashboard' : value;
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.length > 512) return '/capacity';
+  return value.startsWith('/acceso') ? '/capacity' : value;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -82,7 +82,7 @@ export const permissionGuard: CanActivateFn = (route) => {
   const auth = inject(Auth);
   const router = inject(Router);
   const needed = route.data['permission'] as PermissionCode | undefined;
-  return !needed || auth.can(needed) ? true : router.createUrlTree(['/dashboard']);
+  return !needed || auth.can(needed) ? true : router.createUrlTree(['/capacity']);
 };
 
 export const authGuard: CanActivateFn = (_route, state) => {

@@ -51,23 +51,22 @@ class RoleAccessTest extends AuthTestSupport {
         var member = ProfileDefaults.of("MEMBER");
         var viewer = ProfileDefaults.of("VIEWER");
         // Solo OWNER y ADMIN (todos los permisos): masivas, borrar proyectos, equipo, colores, usuarios, perfiles.
-        for (String[] r : new String[][]{{"DELETE", "/api/tasks"}, {"DELETE", "/api/projects/4"}, {"POST", "/api/tasks/bulk-delete"},
-            {"POST", "/api/tasks/import/apply"}, {"POST", "/api/overtime/import/excel"}, {"PUT", "/api/members/3"},
+        for (String[] r : new String[][]{{"DELETE", "/api/projects/4"}, {"POST", "/api/overtime/import/excel"}, {"PUT", "/api/members/3"},
             {"POST", "/api/members/import/apply"}, {"PUT", "/api/theme"}, {"DELETE", "/api/theme"}, {"GET", "/api/users"},
             {"POST", "/api/profiles"}}) {
             org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.allowed(member, r[0], r[1]), "MEMBER " + r[0] + " " + r[1]);
             org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(Permission.all(), r[0], r[1]), "ADMIN " + r[0] + " " + r[1]);
         }
         // MEMBER sigue trabajando a diario.
-        for (String[] r : new String[][]{{"POST", "/api/tasks"}, {"DELETE", "/api/tasks/9"}, {"PATCH", "/api/tasks/bulk"},
+        for (String[] r : new String[][]{{"POST", "/api/reminders"}, {"DELETE", "/api/reminders/9"},
             {"PUT", "/api/projects/2"}, {"POST", "/api/overtime"}, {"PUT", "/api/capacity/project/1"}, {"GET", "/api/members"},
-            {"GET", "/api/theme"}, {"POST", "/api/production-incidents/bulk-delete"}}) {
+            {"GET", "/api/theme"}}) {
             org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(member, r[0], r[1]), "MEMBER " + r[0] + " " + r[1]);
         }
         // VIEWER solo lee (los POST de exportar son lecturas).
-        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(viewer, "GET", "/api/tasks"));
-        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(viewer, "POST", "/api/tasks/export/view"));
-        org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.allowed(viewer, "POST", "/api/tasks"));
+        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(viewer, "GET", "/api/capacity/board"));
+        org.junit.jupiter.api.Assertions.assertTrue(RoleGuardFilter.allowed(viewer, "POST", "/api/overtime/export/excel"));
+        org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.allowed(viewer, "POST", "/api/reminders"));
         org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.allowed(viewer, "GET", "/api/users"));
         org.junit.jupiter.api.Assertions.assertFalse(RoleGuardFilter.allowed(viewer, "GET", "/api/profiles"));
         // Ruta sin mapear: cerrado por defecto, incluso para todos los permisos.
@@ -88,7 +87,7 @@ class RoleAccessTest extends AuthTestSupport {
         mvc.perform(post("/api/projects").with(as("MEMBER")).with(csrf()).contentType("application/json")
                 .content("{\"name\":\"Proyecto de member\"}"))
             .andExpect(status().isCreated());
-        mvc.perform(delete("/api/tasks").with(as("MEMBER")).with(csrf()))
+        mvc.perform(delete("/api/projects/4").with(as("MEMBER")).with(csrf()))
             .andExpect(status().isForbidden()).andExpect(header().string("X-TaskTracker-Denied", "role"));
         mvc.perform(post("/api/members").with(as("MEMBER")).with(csrf()).contentType("application/json").content("{}"))
             .andExpect(status().isForbidden());

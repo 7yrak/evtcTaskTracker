@@ -1,8 +1,4 @@
-import { TaskStatus, TaskPriority, STATUS_LABELS, PRIORITY_LABELS } from '../models/task.model';
 import { ProjectStatus } from '../models/project.model';
-
-export const TASK_STATUSES: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED', 'STOPPED'];
-export const TASK_PRIORITIES: TaskPriority[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 export const PROJECT_STATUSES: ProjectStatus[] = [
   ProjectStatus.INITIATED,
@@ -33,8 +29,6 @@ export const PROJECT_STATUS_COLORS: Record<ProjectStatus, string> = {
   [ProjectStatus.COMPLETED]: 'var(--green-text)',
   [ProjectStatus.CLOSED]: 'var(--text-secondary)'
 };
-
-export { STATUS_LABELS, PRIORITY_LABELS };
 
 export function parseIsoDateLike(value?: string | null): Date | null {
   if (!value) return null;

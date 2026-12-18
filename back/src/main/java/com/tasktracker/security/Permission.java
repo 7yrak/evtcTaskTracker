@@ -12,9 +12,6 @@ import java.util.Set;
  * corresponda (OWNER lo recibe solo al arrancar, ver {@code ProfileService.ensureSystemProfiles}).
  */
 public enum Permission {
-    TASKS_VIEW(Module.TASKS, Action.VIEW), TASKS_CREATE(Module.TASKS, Action.CREATE), TASKS_EDIT(Module.TASKS, Action.EDIT),
-    TASKS_DELETE(Module.TASKS, Action.DELETE), TASKS_BULK(Module.TASKS, Action.BULK), TASKS_IMPORT(Module.TASKS, Action.IMPORT),
-
     PROJECTS_VIEW(Module.PROJECTS, Action.VIEW), PROJECTS_CREATE(Module.PROJECTS, Action.CREATE),
     PROJECTS_EDIT(Module.PROJECTS, Action.EDIT), PROJECTS_DELETE(Module.PROJECTS, Action.DELETE),
 
@@ -24,10 +21,6 @@ public enum Permission {
 
     REMINDERS_VIEW(Module.REMINDERS, Action.VIEW), REMINDERS_CREATE(Module.REMINDERS, Action.CREATE),
     REMINDERS_EDIT(Module.REMINDERS, Action.EDIT), REMINDERS_DELETE(Module.REMINDERS, Action.DELETE),
-
-    INCIDENTS_VIEW(Module.INCIDENTS, Action.VIEW), INCIDENTS_EDIT(Module.INCIDENTS, Action.EDIT),
-    INCIDENTS_DELETE(Module.INCIDENTS, Action.DELETE), INCIDENTS_BULK(Module.INCIDENTS, Action.BULK),
-    INCIDENTS_IMPORT(Module.INCIDENTS, Action.IMPORT),
 
     CAPACITY_VIEW(Module.CAPACITY, Action.VIEW), CAPACITY_EDIT(Module.CAPACITY, Action.EDIT),
 
@@ -44,8 +37,7 @@ public enum Permission {
     PROFILES_EDIT(Module.PROFILES, Action.EDIT), PROFILES_DELETE(Module.PROFILES, Action.DELETE);
 
     public enum Module {
-        TASKS("Tareas"), PROJECTS("Proyectos"), OVERTIME("Horas extras"), REMINDERS("Recordatorios"),
-        INCIDENTS("Incidentes productivos"), CAPACITY("Capacidad"), TEAM("Equipo"), CATALOGS("Mantenedores"),
+        PROJECTS("Proyectos"), OVERTIME("Horas extras"), REMINDERS("Recordatorios"), CAPACITY("Capacidad"), TEAM("Equipo"), CATALOGS("Mantenedores"),
         SETTINGS("Configuración (colores)"), USERS("Usuarios"), PROFILES("Perfiles");
 
         public final String label;

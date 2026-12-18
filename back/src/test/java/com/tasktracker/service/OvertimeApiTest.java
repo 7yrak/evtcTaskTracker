@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:hierarchy;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa", "spring.datasource.password=", "spring.jpa.hibernate.ddl-auto=create-drop", "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect", "spring.jpa.show-sql=false", "logging.level.com.tasktracker=INFO"})
 @AutoConfigureMockMvc
-class HierarchyAndOvertimeApiTest extends com.tasktracker.security.AuthTestSupport {
+class OvertimeApiTest extends com.tasktracker.security.AuthTestSupport {
  @Autowired org.springframework.web.context.WebApplicationContext context;
  @org.junit.jupiter.api.BeforeEach void authenticateBusinessApi() {
   mvc=org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context)
@@ -25,27 +25,8 @@ class HierarchyAndOvertimeApiTest extends com.tasktracker.security.AuthTestSuppo
    .build();
  }
  @Autowired MockMvc mvc; @Autowired ObjectMapper json;
- @Autowired ProjectRepository projects; @Autowired TaskRepository tasks;
+ @Autowired ProjectRepository projects;
  Project project(){return projects.save(Project.builder().name("Proyecto " + UUID.randomUUID()).status(ProjectStatus.INITIATED).build());}
- Task task(Project p,Task parent){Task t=new Task();t.setTitle("Tarea");t.setProject(p);t.setParent(parent);return tasks.save(t);}
- void move(String kind,Long id,Long parent,Long project) throws Exception {
-  Map<String,Object> r=new HashMap<>();r.put("parentId",parent);r.put("projectId",project);
-  mvc.perform(patch("/api/"+kind+"/"+id+"/hierarchy").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(r))).andExpect(status().isNoContent());
- }
- JsonNode fetch(String kind,Long id)throws Exception{return json.readTree(mvc.perform(get("/api/"+kind+"/"+id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
- @Test void movesWholeTaskSubtreeBetweenProjects()throws Exception {
-  Project a=project(),b=project();Task root=task(a,null),child=task(a,root),grandchild=task(a,child),target=task(b,null);
-  move("tasks",root.getId(),target.getId(),b.getId());
-  assertEquals(target.getId().longValue(),fetch("tasks",root.getId()).get("parentId").asLong());
-  assertEquals(b.getId().longValue(),fetch("tasks",grandchild.getId()).get("projectId").asLong());
- }
- @Test void rejectsCyclesThenAllowsReversingTaskRelationship()throws Exception {
-  Project p=project();Task root=task(p,null),child=task(p,root);
-  mvc.perform(patch("/api/tasks/"+root.getId()+"/hierarchy").contentType(MediaType.APPLICATION_JSON).content("{\"parentId\":"+child.getId()+"}")).andExpect(status().isBadRequest());
-  assertTrue(fetch("tasks",root.getId()).get("parentId").isNull());
-  move("tasks",child.getId(),null,p.getId());move("tasks",root.getId(),child.getId(),p.getId());
-  assertEquals(child.getId().longValue(),fetch("tasks",root.getId()).get("parentId").asLong());
- }
  @Test void overtimeCrudPreservesFractionalHoursAndRejectsInvalidEntries()throws Exception {
   Project p=project();String request="{\"projectId\":"+p.getId()+",\"date\":\"2026-10-13\",\"person\":\"Rodrigo\",\"topic\":\"Certificación\",\"hours\":1.5}";
   JsonNode created=json.readTree(mvc.perform(post("/api/overtime").contentType(MediaType.APPLICATION_JSON).content(request)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());

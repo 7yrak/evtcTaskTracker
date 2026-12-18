@@ -21,24 +21,19 @@ public class CatalogService {
     /** Listas cuyos valores se pueden borrar todos. */
     static final Set<String> OPEN=Set.of("ABSENCE_TYPE","ROLE");
     private static final Map<String,Class<? extends OpenCode>> TYPES=Map.of(
-        "PROJECT_STATUS",ProjectStatus.class,"TASK_STATUS",TaskStatus.class,"PRIORITY",TaskPriority.class,
-        "REMINDER_STATUS",ReminderStatus.class);
+        "PROJECT_STATUS",ProjectStatus.class,"REMINDER_STATUS",ReminderStatus.class);
     private static final Map<String,Set<String>> FACTORY=Map.of(
         "PROJECT_STATUS",Set.of("INITIATED","PLANNING","IN_PROGRESS","ON_HOLD","MONITORING","COMPLETED","CLOSED"),
-        "TASK_STATUS",Set.of("TODO","IN_PROGRESS","IN_REVIEW","DONE","BLOCKED","STOPPED"),
-        "PRIORITY",Set.of("LOW","MEDIUM","HIGH","CRITICAL"),
         "REMINDER_STATUS",Set.of("PENDING","IN_PROGRESS","COMPLETED","OVERDUE"));
     /** Restricciones antiguas de la base que solo aceptan los valores de fábrica (se intentan quitar al arrancar). */
     private static final Map<String,List<String>> CHECKS=Map.of(
-        "PROJECT_STATUS",List.of("projects_status_check"),"TASK_STATUS",List.of("tasks_status_check"),
-        "PRIORITY",List.of("tasks_priority_check"),
+        "PROJECT_STATUS",List.of("projects_status_check"),
         "REMINDER_STATUS",List.of("reminders_status_check"));
     /** Valores que el sistema asigna solo: no se pueden ocultar. */
     private static final Set<String> REQUIRED=Set.of("PROJECT_STATUS:INITIATED","PROJECT_STATUS:IN_PROGRESS","PROJECT_STATUS:COMPLETED",
-        "TASK_STATUS:TODO","TASK_STATUS:DONE","PRIORITY:MEDIUM","REMINDER_STATUS:PENDING","REMINDER_STATUS:COMPLETED");
+        "REMINDER_STATUS:PENDING","REMINDER_STATUS:COMPLETED");
     private static final Map<String,List<String>> USAGE=Map.of(
-        "PROJECT_STATUS",List.of("projects.status"),"TASK_STATUS",List.of("tasks.status"),
-        "PRIORITY",List.of("tasks.priority"),
+        "PROJECT_STATUS",List.of("projects.status"),
         "REMINDER_STATUS",List.of("reminders.status"),"ABSENCE_TYPE",List.of("capacity_absence.kind"),"ROLE",List.of("team_members.role"));
 
     private final JdbcTemplate db;
@@ -71,9 +66,9 @@ public class CatalogService {
     }
     public static boolean builtin(String catalog,String code){return FACTORY.getOrDefault(catalog,Set.of()).contains(code);}
 
-    /** Las listas de Incidentes pueden seguir en la base; ya no se muestran. */
+    /** Solo las listas vigentes: las de módulos retirados (tareas, incidentes) pueden seguir en la base, pero no se muestran. */
     public List<Option> all(){
-        return db.query("SELECT catalog,code,label,color,letter,sort_order,active FROM catalog_option WHERE catalog NOT IN ('INCIDENT_STATUS','ENVIRONMENT','EVIDENCE_TYPE') ORDER BY catalog,sort_order,label",
+        return db.query("SELECT catalog,code,label,color,letter,sort_order,active FROM catalog_option WHERE catalog IN ('PROJECT_STATUS','REMINDER_STATUS','ABSENCE_TYPE','ROLE') ORDER BY catalog,sort_order,label",
             (r,i)->new Option(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getInt(6),r.getBoolean(7),builtin(r.getString(1),r.getString(2))));
     }
 

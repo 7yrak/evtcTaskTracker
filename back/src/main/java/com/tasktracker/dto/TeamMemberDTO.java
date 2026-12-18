@@ -10,6 +10,5 @@ public record TeamMemberDTO(
     String role,
     LocalDateTime createdAt,
     List<String> projectNames,
-    long taskCount,
     boolean active
 ) {}

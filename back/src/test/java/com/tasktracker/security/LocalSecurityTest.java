@@ -41,8 +41,8 @@ class LocalSecurityTest extends AuthTestSupport {
 
     @Test
     void anonymousCannotReadAnyBusinessApi() throws Exception {
-        for (String path : List.of("/api/projects", "/api/tasks", "/api/overtime", "/api/team",
-                "/api/reminders", "/api/stats", "/auth/session")) {
+        for (String path : List.of("/api/projects", "/api/overtime", "/api/team",
+                "/api/reminders", "/api/capacity", "/auth/session")) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
     }

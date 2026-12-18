@@ -48,14 +48,14 @@ class ConfigurationTest extends AuthTestSupport {
     @Test void statesWithLogicCanBeRenamedButNotAddedDeletedOrHiddenWhileInUse(){
         catalogs.update("PROJECT_STATUS","MONITORING",name("En control"));
         assertEquals("En control",option("PROJECT_STATUS","MONITORING").label());
-        assertThrows(IllegalArgumentException.class,()->com.tasktracker.model.TaskStatus.valueOf("EN_PRUEBAS"));
-        catalogs.add("TASK_STATUS",name("En pruebas"));
-        var custom=com.tasktracker.model.TaskStatus.valueOf("EN_PRUEBAS");
+        assertThrows(IllegalArgumentException.class,()->com.tasktracker.model.ReminderStatus.valueOf("EN_PRUEBAS"));
+        catalogs.add("REMINDER_STATUS",name("En pruebas"));
+        var custom=com.tasktracker.model.ReminderStatus.valueOf("EN_PRUEBAS");
         assertTrue(custom.isCustom());
-        catalogs.delete("TASK_STATUS","EN_PRUEBAS");
-        assertThrows(IllegalArgumentException.class,()->com.tasktracker.model.TaskStatus.valueOf("EN_PRUEBAS"));
-        assertEquals(400,rejected(()->catalogs.delete("TASK_STATUS","BLOCKED")));
-        assertEquals(409,rejected(()->catalogs.update("TASK_STATUS","TODO",visible(false))));
+        catalogs.delete("REMINDER_STATUS","EN_PRUEBAS");
+        assertThrows(IllegalArgumentException.class,()->com.tasktracker.model.ReminderStatus.valueOf("EN_PRUEBAS"));
+        assertEquals(400,rejected(()->catalogs.delete("REMINDER_STATUS","OVERDUE")));
+        assertEquals(409,rejected(()->catalogs.update("REMINDER_STATUS","PENDING",visible(false))));
         projects.save(Project.builder().name("Planning one").status(ProjectStatus.PLANNING).build());
         assertEquals(409,rejected(()->catalogs.update("PROJECT_STATUS","PLANNING",visible(false))));
         catalogs.update("PROJECT_STATUS","CLOSED",visible(false));
@@ -82,19 +82,14 @@ class ConfigurationTest extends AuthTestSupport {
     }
     @Test void theApiExplainsWhyAChangeIsRejected() throws Exception {
         mvc.perform(get("/api/catalogs")).andExpect(status().isUnauthorized());
-        mvc.perform(delete("/api/catalogs/PRIORITY?code=LOW").with(owner()).with(csrf()))
+        mvc.perform(delete("/api/catalogs/REMINDER_STATUS?code=OVERDUE").with(owner()).with(csrf()))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").isNotEmpty());
     }
-    @Autowired com.tasktracker.service.TaskService tasks;
-
-    @Test void ownStatesCanBeSavedAndClosedProjectsHideTheirTasks(){
-        catalogs.add("TASK_STATUS",name("Esperando cliente"));
-        long p=projects.save(com.tasktracker.model.Project.builder().name("Own states").build()).getId();
-        var waiting=com.tasktracker.model.TaskStatus.valueOf("ESPERANDO_CLIENTE");
-        var task=tasks.create(new com.tasktracker.dto.TaskRequest("Tarea",null,waiting,null,p,null,null,null,null,null,null));
-        assertEquals("ESPERANDO_CLIENTE",tasks.findById(task.id()).status());
-
-        var project=projects.findById(p).orElseThrow();project.setStatus(com.tasktracker.model.ProjectStatus.CLOSED);projects.save(project);
-        assertTrue(tasks.findAll(null,null,null,null).stream().noneMatch(t->t.id().equals(task.id())));
+    @Test void ownProjectStatesCanBeSavedAndReadBack(){
+        catalogs.add("PROJECT_STATUS",name("Esperando cliente"));
+        var waiting=com.tasktracker.model.ProjectStatus.valueOf("ESPERANDO_CLIENTE");
+        assertTrue(waiting.isCustom());
+        long p=projects.save(Project.builder().name("Own states").status(waiting).build()).getId();
+        assertEquals("ESPERANDO_CLIENTE",projects.findById(p).orElseThrow().getStatus().name());
     }
 }

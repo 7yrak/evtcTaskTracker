@@ -24,10 +24,8 @@ export class SettingsComponent implements OnInit {
   private readonly capacity = `${API_BASE_URL}/capacity`;
 
   private readonly allSections: { group: string; items: Section[] }[] = [
-    { group: 'Proyectos y tareas', items: [
+    { group: 'Proyectos', items: [
       { id: 'PROJECT_STATUS', title: 'Estados de proyecto', hint: `${FIXED} Un estado nuevo cuenta como proyecto activo.`, color: true },
-      { id: 'TASK_STATUS', title: 'Estados de tarea', hint: `${FIXED} Un estado nuevo cuenta como tarea sin terminar.` },
-      { id: 'PRIORITY', title: 'Prioridades', hint: `${FIXED}` },
     ] },
     { group: 'Recordatorios', items: [
       { id: 'REMINDER_STATUS', title: 'Estados de recordatorio', hint: FIXED },

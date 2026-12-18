@@ -22,7 +22,7 @@ export interface TokenDef {
 
 export const TOKEN_GROUPS: { id: TokenGroup; title: string; hint: string }[] = [
   { id: 'brand', title: 'Marca', hint: 'Identidad de la aplicación: color principal, encabezado y resalte.' },
-  { id: 'palette', title: 'Estados y prioridades', hint: 'Paleta de la que toman color los estados de tarea, las prioridades y los indicadores.' },
+  { id: 'palette', title: 'Estados e indicadores', hint: 'Paleta de la que toman color los estados de proyecto y recordatorio y los indicadores.' },
   { id: 'legend', title: 'Leyenda de Disponibilidad', hint: 'Marcas especiales de la grilla de Capacidad. Los tipos de ausencia (Vacaciones, Licencia…) tienen su color en Configuración › Tipos de ausencia.' },
 ];
 
@@ -30,12 +30,12 @@ export const TOKENS: TokenDef[] = [
   { id: 'accent', group: 'brand', label: 'Color principal', usage: 'Botones principales, enlaces, selección y logo.', light: '#215B7A', dark: '#8DC9E8' },
   { id: 'header', group: 'brand', label: 'Encabezado', usage: 'Barra superior con el menú.', light: '#FFFFFF', dark: '#162530' },
   { id: 'signal', group: 'brand', label: 'Resalte', usage: 'Subrayado del menú activo, foco de teclado y día actual.', light: '#FFC400', dark: '#FFC400' },
-  { id: 'blue', group: 'palette', label: 'Azul', usage: 'Tarea Pendiente, prioridad Media, estado Planificación.', light: '#2563EB', dark: '#60A5FA' },
-  { id: 'orange', group: 'palette', label: 'Naranja', usage: 'Tarea En progreso.', light: '#EA580C', dark: '#FB923C' },
-  { id: 'purple', group: 'palette', label: 'Morado', usage: 'Tarea En revisión, estado Seguimiento y Control.', light: '#7C3AED', dark: '#A78BFA' },
-  { id: 'green', group: 'palette', label: 'Verde', usage: 'Tarea Completada, prioridad Baja, indicadores favorables.', light: '#059669', dark: '#34D399' },
-  { id: 'red', group: 'palette', label: 'Rojo', usage: 'Tarea Bloqueada, prioridad Crítica, atrasos y errores.', light: '#DC2626', dark: '#F87171' },
-  { id: 'amber', group: 'palette', label: 'Ámbar', usage: 'Prioridad Alta y advertencias.', light: '#D97706', dark: '#FBBF24' },
+  { id: 'blue', group: 'palette', label: 'Azul', usage: 'Estado de proyecto Planificación e indicadores informativos.', light: '#2563EB', dark: '#60A5FA' },
+  { id: 'orange', group: 'palette', label: 'Naranja', usage: 'Estados En progreso.', light: '#EA580C', dark: '#FB923C' },
+  { id: 'purple', group: 'palette', label: 'Morado', usage: 'Estado de proyecto Seguimiento y Control.', light: '#7C3AED', dark: '#A78BFA' },
+  { id: 'green', group: 'palette', label: 'Verde', usage: 'Estados completados e indicadores favorables.', light: '#059669', dark: '#34D399' },
+  { id: 'red', group: 'palette', label: 'Rojo', usage: 'Estados detenidos, atrasos y errores.', light: '#DC2626', dark: '#F87171' },
+  { id: 'amber', group: 'palette', label: 'Ámbar', usage: 'Advertencias.', light: '#D97706', dark: '#FBBF24' },
   { id: 'pink', group: 'palette', label: 'Rosado', usage: 'Acentos secundarios.', light: '#DB2777', dark: '#F472B6' },
   { id: 'gray', group: 'palette', label: 'Gris', usage: 'Elementos neutros o inactivos.', light: '#516575', dark: '#94A3B8' },
   { id: 'holiday', group: 'legend', label: 'Feriado', usage: 'Celdas de feriado en la grilla de Capacidad.', light: '#2563EB', dark: '#60A5FA' },

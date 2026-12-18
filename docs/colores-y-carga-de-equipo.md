@@ -9,7 +9,7 @@
 | Grupo | Tokens | Efecto |
 |---|---|---|
 | Marca | `accent`, `header`, `signal` | Color principal (botones, enlaces, selección, logo), barra superior y resalte (menú activo, foco, día actual) |
-| Estados y prioridades | `blue`, `orange`, `purple`, `green`, `red`, `amber`, `pink`, `gray` | Paleta de la que toman color los estados de tarea (Pendiente=azul, En progreso=naranja, En revisión=morado, Completada=verde, Bloqueada=rojo) y las prioridades (Baja=verde, Media=azul, Alta=ámbar, Crítica=rojo), más indicadores en dashboard y proyectos |
+| Estados e indicadores | `blue`, `orange`, `purple`, `green`, `red`, `amber`, `pink`, `gray` | Paleta de la que toman color los estados de proyecto y recordatorio y los indicadores de Capacidad y Proyectos |
 | Leyenda de Disponibilidad | `holiday`, `nonworking`, `overload` | Feriado, No laborable (rayado) y Sobrecarga (borde) de la grilla de Capacidad |
 
 Los colores de **Vacaciones, Licencia médica, Día administrativo, Permiso o salida y Otra ausencia** y de los **estados de proyecto** ya

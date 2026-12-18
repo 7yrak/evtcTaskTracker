@@ -71,11 +71,11 @@ public class TeamMemberController {
         return memberService.usage(id);
     }
 
-    public record Deactivation(Long reassignTo, boolean endAssignments) {}
+    public record Deactivation(boolean endAssignments) {}
 
     @PostMapping("/{id}/deactivate")
     public TeamMemberDTO deactivate(@PathVariable Long id, @RequestBody Deactivation req) {
-        return memberService.deactivate(id, req.reassignTo(), req.endAssignments());
+        return memberService.deactivate(id, req.endAssignments());
     }
 
     @PostMapping("/{id}/reactivate")

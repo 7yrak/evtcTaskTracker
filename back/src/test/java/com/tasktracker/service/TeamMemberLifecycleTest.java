@@ -22,7 +22,6 @@ class TeamMemberLifecycleTest extends com.tasktracker.security.AuthTestSupport {
  @Autowired TeamMemberService service;
  @Autowired TeamMemberRepository members;
  @Autowired ProjectRepository projects;
- @Autowired TaskRepository tasks;
  @Autowired JdbcTemplate db;
  @Autowired DataSource source;
 
@@ -32,30 +31,19 @@ class TeamMemberLifecycleTest extends com.tasktracker.security.AuthTestSupport {
   return members.save(TeamMember.builder().name(name).email(name+"@example.test").build());
  }
 
- private Task task(Project project,TaskStatus status,TeamMember owner){
-  return tasks.save(Task.builder().title("T "+status).project(project).status(status).priority(TaskPriority.MEDIUM)
-   .assignees(new ArrayList<>(List.of(owner))).build());
- }
-
- @Test void deactivatingMovesPendingWorkAndKeepsHistory(){
+ @Test void deactivatingEndsFutureAssignmentsAndKeepsHistory(){
   var project=projects.save(Project.builder().name("Bajas").build());
-  var leaving=person("sale"); var staying=person("queda");
-  var open=task(project,TaskStatus.TODO,leaving);
-  var done=task(project,TaskStatus.DONE,leaving);
+  var leaving=person("sale");
   var today=LocalDate.now(java.time.ZoneId.of("America/Santiago"));
   db.update("INSERT INTO capacity_range(member_id,project_id,starts_on,ends_on,percentage) VALUES(?,?,?,?,50)",leaving.getId(),project.getId(),today.minusDays(10),today.plusDays(10));
   db.update("INSERT INTO capacity_range(member_id,project_id,starts_on,ends_on,percentage) VALUES(?,?,?,?,50)",leaving.getId(),project.getId(),today.plusDays(20),today.plusDays(30));
 
   var usage=service.usage(leaving.getId());
-  assertEquals(1,usage.pendingTasks().size());
-  assertEquals(1,usage.doneTasks());
+  assertEquals(2,usage.futureAssignments());
   assertFalse(usage.deletable());
   assertThrows(IllegalArgumentException.class,()->service.delete(leaving.getId()));
-  assertThrows(IllegalArgumentException.class,()->service.deactivate(leaving.getId(),leaving.getId(),true));
 
-  assertFalse(service.deactivate(leaving.getId(),staying.getId(),true).active());
-  assertEquals(List.of(open.getId()),tasks.findByAssigneesId(staying.getId()).stream().map(Task::getId).toList());
-  assertEquals(List.of(done.getId()),tasks.findByAssigneesId(leaving.getId()).stream().map(Task::getId).toList());
+  assertFalse(service.deactivate(leaving.getId(),true).active());
   assertEquals(List.of(today.minusDays(1)),db.queryForList("SELECT ends_on FROM capacity_range WHERE member_id=?",LocalDate.class,leaving.getId()));
 
   assertTrue(service.reactivate(leaving.getId()).active());

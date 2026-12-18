@@ -1,6 +1,6 @@
 <div class="app-shell">
   <header class="app-topbar">
-    <a class="brand-link" routerLink="/dashboard">
+    <a class="brand-link" routerLink="/capacity">
       <app-logo [size]="34" [showText]="true" [onDark]="theme.isDark()" />
     </a>
 
@@ -19,16 +19,6 @@
     </nav>
 
     <div class="topbar-actions">
-      @if (!auth.can('TASKS_CREATE')) {
-      } @else if (!isTasksRoute()) {
-        <a mat-flat-button class="quick-task" routerLink="/tasks" aria-label="Nueva tarea">
-          <mat-icon>add</mat-icon>Tarea
-        </a>
-      } @else {
-        <button mat-flat-button class="quick-task" type="submit" form="new-task-form" aria-label="Nueva tarea">
-          <mat-icon>add</mat-icon>Tarea
-        </button>
-      }
       <a mat-icon-button class="theme-toggle" routerLink="/settings" routerLinkActive="active-link"
          aria-label="Configuración" matTooltip="Configuración">
         <mat-icon>settings</mat-icon>
@@ -59,7 +49,7 @@
     </div>
   </header>
 
-  <main class="content-area" [class.tasks-route]="isTasksRoute()" [class.overtime-route]="isOvertimeRoute()">
+  <main class="content-area" [class.overtime-route]="isOvertimeRoute()">
     @if (catalogs.ready()) {
       <router-outlet />
     }

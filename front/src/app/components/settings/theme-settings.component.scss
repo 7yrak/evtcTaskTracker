@@ -32,6 +32,11 @@ input[type=color] { width: 46px; height: 36px; padding: 3px; cursor: pointer; }
 .mock-button { background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius-sm); padding: 8px 14px; font-weight: 600; margin-right: 12px; }
 .mock-anchor { color: var(--accent-text); text-decoration: underline; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.chip.info { background: var(--blue-soft); color: var(--blue-text); border: 1px solid var(--blue-border); }
+.chip.warn { background: var(--orange-soft); color: var(--orange-text); border: 1px solid var(--orange-border); }
+.chip.ok { background: var(--green-soft); color: var(--green-text); border: 1px solid var(--green-border); }
+.chip.bad { background: var(--red-soft); color: var(--red-text); border: 1px solid var(--red-border); }
 .legend-mock { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; }
 .legend-mock span { display: inline-flex; align-items: center; gap: 6px; }
 .tag { display: inline-block; width: 18px; height: 18px; line-height: 18px; border-radius: var(--radius-sm); text-align: center; font-style: normal; font-weight: 700; font-size: .72rem; }
